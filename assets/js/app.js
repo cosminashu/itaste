@@ -158,7 +158,9 @@
   function configurator() {
     var root = $("#config"); if (!root) return;
     var q = new URLSearchParams(location.search);
-    var st = { cid: byId(TD.collections, q.get("colectie")) ? q.get("colectie") : TD.collections[0].id, sid: byId(TD.sizes, q.get("marime")) ? q.get("marime") : TD.sizes[1].id, msg: "", date: "" };
+    var st = { cid: byId(TD.collections, q.get("colectie")) ? q.get("colectie") : TD.collections[0].id, sid: byId(TD.sizes, q.get("marime")) ? q.get("marime") : TD.sizes[1].id, msg: "", date: "", ex: {} };
+    var pantry = TD.pantry.filter(function (x) { var p = S.product(x.id); return p && p.active && S.stock(x.id, "online") > 0; });
+    function extras() { return Object.keys(st.ex).filter(function (k) { return st.ex[k] > 0; }).map(function (k) { return { pid: k, qty: st.ex[k] }; }); }
     var days = deliveryDays(); st.date = days[0];
     $("#c-date").innerHTML = days.map(function (x) { return "<option>" + x + "</option>"; }).join("");
     var radio = function (name, val, cur, inner, cls, dis) {
@@ -182,8 +184,13 @@
           "<span>" + esc(c.claim) + "</span>" +
           '<span class="small">Compoziția se face automat din fructele aflate acum în stoc, în jur de ' + String(comp.kg).replace(".", ",") + " kg. Țara de origine a fiecărui fruct este trecută pe fișa din cutie.</span>"
         : "<b>Această colecție nu este disponibilă azi.</b><span>Fructele ei nu sunt în stoc. Alege altă colecție sau <a href='cutia-mea.html' style='text-decoration:underline'>compune-ți singur cutia</a>.</span>";
-      var p = S.packPrice(st.cid, st.sid);
-      $("#c-price").innerHTML = "<small>Total, TVA inclus · " + (p / s.kg).toFixed(2).replace(".", ",") + " lei/kg</small>" + lei(p);
+      var p = S.packPrice(st.cid, st.sid), ex = extras(), exT = S.extrasTotal({ extras: ex });
+      $("#c-extras").innerHTML = pantry.map(function (x) {
+        var pr = S.product(x.id), n = st.ex[x.id] || 0;
+        return '<div class="xitem' + (n ? " on" : "") + '"><div class="xitem-img"><span>' + esc(x.name.charAt(0)) + '</span><img src="' + img(x.img) + '" alt="" loading="lazy" onerror="this.remove()"></div><b>' + esc(x.name) + "</b><small>" + esc(x.pack) + " · " + lei(S.priceOf(pr, "online")) + "</small>" +
+          (n ? '<span class="qty"><button type="button" data-x="-1" data-p="' + x.id + '" aria-label="Scade">−</button><span>' + n + '</span><button type="button" data-x="1" data-p="' + x.id + '" aria-label="Adaugă">+</button></span>' : '<button type="button" class="btn btn-ghost btn-sm" data-x="1" data-p="' + x.id + '">Adaugă</button>') + "</div>";
+      }).join("");
+      $("#c-price").innerHTML = "<small>Total, TVA inclus" + (ex.length ? " · cutie " + lei(p) + " + cămară " + lei(exT) : " · " + (p / s.kg).toFixed(2).replace(".", ",") + " lei/kg") + "</small>" + lei(p + exT);
       $("#c-add").disabled = !comp.ok; $("#c-add").style.opacity = comp.ok ? "" : ".45";
       $("#c-title").textContent = c.name; $("#c-sub").textContent = c.desc;
       var stage = $("#stage"), want = img(c.img), cur = $("img.on", stage);
@@ -198,9 +205,15 @@
       if (t.name === "cid" || t.name === "sid") { st[t.name] = t.value; draw(); }
       if (t.id === "c-date") st.date = t.value;
     });
+    root.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-x]"); if (!b) return;
+      var n = (st.ex[b.dataset.p] || 0) + +b.dataset.x;
+      if (n > S.stock(b.dataset.p, "online")) { toast("Atât avem în stoc azi."); return; }
+      st.ex[b.dataset.p] = Math.max(0, n); var sc = $("#c-extras").scrollLeft; draw(); $("#c-extras").scrollLeft = sc;
+    });
     $("#c-msg").addEventListener("input", function (e) { st.msg = e.target.value; $("#c-msg-n").textContent = e.target.value.length; });
     $("#c-add").addEventListener("click", function () {
-      cart.add({ type: "pack", cid: st.cid, sid: st.sid, msg: st.msg.trim(), date: st.date });
+      cart.add({ type: "pack", cid: st.cid, sid: st.sid, msg: st.msg.trim(), date: st.date, extras: extras() }); st.ex = {}; draw();
       toast('Adăugat în coș ✓ <a href="cos.html">Vezi coșul →</a>');
     });
     draw();
@@ -216,14 +229,14 @@
     function card(p) {
       var f = byId(TD.fruits, p.id), pa = byId(TD.pantry, p.id) || { pack: "", desc: "" }, q = sel[p.id] || 0, st = S.stock(p.id, "online");
       return '<article class="bitem' + (q ? " on" : "") + '">' +
-        '<div class="bitem-img">' + (f ? '<img src="' + img(f.img) + '" alt="" loading="lazy">' : "<span>" + esc(p.name.charAt(0)) + "</span>") + (st <= step(p) * 5 ? "<em>ultimele " + qf(st, p.unit) + "</em>" : "") + (S.promoOf(p.id) ? '<em class="promo">−' + Math.round((1 - S.priceOf(p, "online") / p.priceOnline) * 100) + "%</em>" : "") + "</div>" +
+        '<div class="bitem-img">' + "<span>" + esc(p.name.charAt(0)) + "</span>" + (f || pa.img ? '<img src="' + img(f ? f.img : pa.img) + '" alt="" loading="lazy" onerror="this.remove()">' : "") + (st <= step(p) * 5 ? "<em>ultimele " + qf(st, p.unit) + "</em>" : "") + (S.promoOf(p.id) ? '<em class="promo">−' + Math.round((1 - S.priceOf(p, "online") / p.priceOnline) * 100) + "%</em>" : "") + "</div>" +
         '<div class="bitem-body"><h3>' + esc(p.name) + "</h3><p>" + esc(f ? "„" + f.nick + "”" : [pa.pack, pa.desc].filter(Boolean).join(" · ")) + "</p>" +
         '<div class="bitem-foot"><div class="price">' + (S.promoOf(p.id) ? '<s class="was">' + lei(p.priceOnline) + "</s> " : "") + lei(S.priceOf(p, "online")) + "<small>/ " + (p.unit === "kg" ? "kg" : "bucată") + "</small></div>" +
         (q ? '<span class="qty"><button data-b="-1" data-p="' + p.id + '" aria-label="Scade">−</button><span>' + String(q).replace(".", ",") + '</span><button data-b="1" data-p="' + p.id + '" aria-label="Adaugă">+</button></span>'
            : '<button class="btn btn-ghost btn-sm" data-b="1" data-p="' + p.id + '">Adaugă</button>') + "</div></div></article>";
     }
     function draw() {
-      $("#b-grid").innerHTML = prods.filter(function (p) { return cat === "toate" || p.cat === cat; }).map(card).join("");
+      $("#b-grid").innerHTML = prods.filter(function (p) { return cat === "toate" || (cat === "fructe" ? p.cat === "fructe" : (byId(TD.pantry, p.id) || {}).group === cat); }).map(card).join("");
       var ls = lines(), q = S.quoteCustom(ls), tiers = set.tiers, max = tiers[tiers.length - 1].min * 1.1;
       $("#b-sum").innerHTML =
         '<h2 class="h3">Cutia ta</h2>' +
@@ -258,10 +271,10 @@
   function itemView(x) {
     if (x.type === "custom") {
       var q = S.quoteCustom(x.lines);
-      return { title: "Cutia mea", meta: q.lines.map(function (l) { return qf(l.qty, l.unit) + " " + esc(l.name); }).join(", ") + (q.pct ? "<br>Reducere −" + q.pct + "% aplicată" : ""), im: img("builder") };
+      return { title: x.side ? "Din cămară" : "Cutia mea", meta: q.lines.map(function (l) { return qf(l.qty, l.unit) + " " + esc(l.name); }).join(", ") + (q.pct ? "<br>Reducere −" + q.pct + "% aplicată" : ""), im: img(x.side && x.lines[0] && (byId(TD.pantry, x.lines[0].pid) || {}).img || "builder") };
     }
     var c = byId(TD.collections, x.cid), s = byId(TD.sizes, x.sid), ok = S.compose(x.cid, x.sid, x.qty).ok;
-    return { title: c.name + " · " + s.name, meta: "~" + s.kg + " kg · " + s.varieties + " soiuri" + (x.date ? "<br>Livrare: " + esc(x.date) : "") + (x.msg ? "<br>Mesaj: „" + esc(x.msg) + "”" : "") + (ok ? "" : '<br><b style="color:var(--sun)">Nu mai este în stoc în această cantitate.</b>'), im: img(c.img) };
+    return { title: c.name + " · " + s.name, meta: "~" + s.kg + " kg · " + s.varieties + " soiuri" + (x.date ? "<br>Livrare: " + esc(x.date) : "") + (x.msg ? "<br>Mesaj: „" + esc(x.msg) + "”" : "") + (S.extrasOf(x).length ? "<br>Din cămară: " + S.extrasOf(x).map(function (e) { return e.qty + " × " + esc(S.product(e.pid).name); }).join(", ") : "") + (ok ? "" : '<br><b style="color:var(--sun)">Nu mai este în stoc în această cantitate.</b>'), im: img(c.img) };
   }
   function cartPage() {
     var root = $("#cart"); if (!root) return;
@@ -271,13 +284,18 @@
         root.innerHTML = '<div class="card center stack" style="justify-items:center;padding:64px 24px"><h2 class="h3">Coșul tău e gol — deocamdată.</h2><p class="muted">Alege un pachet gata făcut sau compune-ți singur cutia.</p><div class="row"><a class="btn btn-primary" href="pachete.html">Vezi pachetele <span class="arr">→</span></a><a class="btn btn-ghost" href="cutia-mea.html">Compune cutia ta</a></div></div>';
         return;
       }
-      var sub = cart.total(), ship = shipFor(sub);
+      var sub = cart.total(), ship = shipFor(sub), have = {};
+      items.forEach(function (x) { (x.type === "custom" ? x.lines : S.extrasOf(x)).forEach(function (l) { have[l.pid] = 1; }); });
+      var sug = TD.pantry.filter(function (x) { var p = S.product(x.id); return p && p.active && !have[x.id] && S.stock(x.id, "online") > 0; }).slice(0, 8);
+      var upsell = sug.length ? '<div class="card upsell"><h2 class="h3">Pune ceva și din cămară</h2><p class="small muted">Pleacă în același colet, fără cost de livrare în plus.</p><div class="xrow">' + sug.map(function (x) {
+        return '<div class="xitem"><div class="xitem-img"><span>' + esc(x.name.charAt(0)) + '</span><img src="' + img(x.img) + '" alt="" loading="lazy" onerror="this.remove()"></div><b>' + esc(x.name) + "</b><small>" + esc(x.pack) + " · " + lei(S.priceOf(S.product(x.id), "online")) + '</small><button class="btn btn-ghost btn-sm" data-side="' + x.id + '">Adaugă</button></div>';
+      }).join("") + '</div><a class="link" href="cutia-mea.html">Vezi toată cămara <span class="arr">→</span></a></div>' : "";
       root.innerHTML = '<div class="cart-layout"><div class="stack">' + items.map(function (x, i) {
         var v = itemView(x);
         return '<div class="cart-item"><img src="' + v.im + '" alt=""><div><h3>' + esc(v.title) + '</h3><div class="meta">' + v.meta + "</div>" +
           '<div><span class="qty"><button data-q="-1" data-i="' + i + '" aria-label="Scade cantitatea">−</button><span>' + x.qty + '</span><button data-q="1" data-i="' + i + '" aria-label="Crește cantitatea">+</button></span><button class="remove" data-rm="' + i + '">Șterge</button></div></div>' +
           '<div class="price">' + lei(S.itemPrice(x) * x.qty) + "</div></div>";
-      }).join("") + "</div>" +
+      }).join("") + upsell + "</div>" +
         '<aside class="card summary"><h2 class="h3">Sumar comandă</h2>' +
         '<div class="sumrow"><span>Produse</span><span>' + lei(sub) + "</span></div>" +
         '<div class="sumrow"><span>Livrare prin curier</span><span>' + (ship ? lei(ship) : "gratuită") + "</span></div>" +
@@ -291,6 +309,11 @@
       var t = e.target, items = cart.get();
       if (t.dataset.q) { var it = items[+t.dataset.i]; it.qty = Math.max(1, it.qty + +t.dataset.q); cart.set(items); draw(); }
       if (t.dataset.rm) { items.splice(+t.dataset.rm, 1); cart.set(items); draw(); }
+      if (t.dataset.side) {
+        var side = items.filter(function (x) { return x.side; })[0];
+        if (!side) { side = { type: "custom", side: true, lines: [], msg: "", date: "", qty: 1 }; items.push(side); }
+        side.lines.push({ pid: t.dataset.side, qty: 1 }); cart.set(items); draw();
+      }
     });
     draw();
   }

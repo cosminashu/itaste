@@ -179,15 +179,34 @@ window.TD = {
   ],
 
   /* Cămara (pantry): produse cu termen lung, care pot intra în cutia compusă de client */
+  pantryGroups: [["uscate", "Fructe uscate"], ["nuci", "Nuci"], ["dulci", "Ciocolată și dulci"], ["masline", "Măsline și ulei"]],
   pantry: [
-    { id: "p-mango-uscat", name: "Mango deshidratat", pack: "pungă 100 g", desc: "Felii moi, fără zahăr adăugat." },
-    { id: "p-ananas-uscat", name: "Ananas deshidratat", pack: "pungă 100 g", desc: "Rondele dulci-acrișoare." },
-    { id: "p-chips-cocos", name: "Chips de cocos", pack: "pungă 100 g", desc: "Crocant, ușor prăjit." },
-    { id: "p-caju", name: "Caju prăjit", pack: "pungă 150 g", desc: "Prăjit uscat, cu un praf de sare." },
-    { id: "p-macadamia", name: "Nuci macadamia", pack: "pungă 100 g", desc: "Untoase, crude." },
-    { id: "p-ciocolata", name: "Ciocolată neagră 70%", pack: "tabletă 100 g", desc: "Perechea perfectă pentru physalis și mango." },
-    { id: "p-miere", name: "Miere de salcâm", pack: "borcan 250 g", desc: "De pus peste tamarillo sau kaki." },
-    { id: "p-ceai", name: "Ceai de hibiscus", pack: "cutie 50 g", desc: "Roșu, acrișor, bun și rece." }
+    { id: "p-smochine", name: "Smochine deshidratate", pack: "pungă 500 g", desc: "Moi și dulci, întregi.", group: "uscate", img: "pantry-smochine.jpg" },
+    { id: "p-mango-uscat", name: "Mango deshidratat", pack: "pungă 100 g", desc: "Felii moi, fără zahăr adăugat.", group: "uscate", img: "pantry-mango-uscat.jpg" },
+    { id: "p-ananas-uscat", name: "Ananas deshidratat", pack: "pungă 100 g", desc: "Rondele dulci-acrișoare.", group: "uscate", img: "pantry-ananas-uscat.jpg" },
+    { id: "p-papaya-uscata", name: "Papaya deshidratată", pack: "pungă 100 g", desc: "Cuburi parfumate, de ronțăit.", group: "uscate", img: "pantry-papaya-uscata.jpg" },
+    { id: "p-pitaya-uscata", name: "Pitaya deshidratată", pack: "pungă 50 g", desc: "Felii crocante de fructul dragonului.", group: "uscate", img: "pantry-pitaya-uscata.jpg" },
+    { id: "p-chips-cocos", name: "Chips de cocos", pack: "pungă 100 g", desc: "Crocant, ușor prăjit.", group: "uscate", img: "pantry-chips-cocos.jpg" },
+    { id: "p-macadamia", name: "Nuci macadamia", pack: "pungă 100 g", desc: "Untoase, crude.", group: "nuci", img: "pantry-macadamia.jpg" },
+    { id: "p-pecan", name: "Nuci pecan", pack: "pungă 100 g", desc: "Dulci, cu gust de caramel.", group: "nuci", img: "pantry-pecan.jpg" },
+    { id: "p-braziliene", name: "Nuci braziliene", pack: "pungă 100 g", desc: "Mari și cremoase.", group: "nuci", img: "pantry-braziliene.jpg" },
+    { id: "p-migdale", name: "Migdale", pack: "pungă 100 g", desc: "Crude, cu coajă subțire.", group: "nuci", img: "pantry-migdale.jpg" },
+    { id: "p-alune", name: "Alune de pădure", pack: "pungă 100 g", desc: "Prăjite ușor, fără sare.", group: "nuci", img: "pantry-alune.jpg" },
+    { id: "p-fistic", name: "Fistic prăjit", pack: "pungă 100 g", desc: "În coajă, cu un praf de sare.", group: "nuci", img: "pantry-fistic.jpg" },
+    { id: "p-caju", name: "Caju prăjit", pack: "pungă 150 g", desc: "Prăjit uscat, cu un praf de sare.", group: "nuci", img: "pantry-caju.jpg" },
+    { id: "p-ciocolata", name: "Ciocolată neagră 70%", pack: "tabletă 100 g", desc: "Perechea perfectă pentru physalis și mango.", group: "dulci", img: "pantry-ciocolata.jpg" },
+    { id: "p-migdale-ciocolata", name: "Migdale în ciocolată neagră", pack: "pungă 100 g", desc: "Crocante, învelite gros.", group: "dulci", img: "pantry-migdale-ciocolata.jpg" },
+    { id: "p-alune-ciocolata", name: "Alune în ciocolată neagră", pack: "pungă 100 g", desc: "Alune întregi, ciocolată amăruie.", group: "dulci", img: "pantry-alune-ciocolata.jpg" },
+    { id: "p-banane-ciocolata", name: "Banane în ciocolată cu lapte", pack: "pungă 100 g", desc: "Chips de banană, înveliș dulce.", group: "dulci", img: "pantry-banane-ciocolata.jpg" },
+    { id: "p-afine-ciocolata", name: "Afine în ciocolată neagră", pack: "pungă 100 g", desc: "Mici, acrișoare, greu de lăsat din mână.", group: "dulci", img: "pantry-afine-ciocolata.jpg" },
+    { id: "p-miere", name: "Miere de salcâm", pack: "borcan 250 g", desc: "De pus peste tamarillo sau kaki.", group: "dulci", img: "pantry-miere.jpg" },
+    { id: "p-ceai", name: "Ceai de hibiscus", pack: "cutie 50 g", desc: "Roșu, acrișor, bun și rece.", group: "dulci", img: "pantry-ceai.jpg" },
+    { id: "p-ulei", name: "Ulei de măsline extravirgin", pack: "sticlă 0,5 l", desc: "Presat la rece, fructat.", group: "masline", img: "pantry-ulei.jpg" },
+    { id: "p-ulei-bio", name: "Ulei de măsline extravirgin bio", pack: "sticlă 0,5 l", desc: "Din agricultură ecologică.", group: "masline", img: "pantry-ulei-bio.jpg" },
+    { id: "p-masline-verzi", name: "Măsline verzi", pack: "borcan 250 g", desc: "Cărnoase, în saramură ușoară.", group: "masline", img: "pantry-masline-verzi.jpg" },
+    { id: "p-masline-negre", name: "Măsline negre", pack: "borcan 250 g", desc: "Coapte, cu gust plin.", group: "masline", img: "pantry-masline-negre.jpg" },
+    { id: "p-masline-usturoi", name: "Măsline cu usturoi", pack: "borcan 170 g", desc: "Marinate cu usturoi și ierburi.", group: "masline", img: "pantry-masline-usturoi.jpg" },
+    { id: "p-masline-migdale", name: "Măsline umplute cu migdale", pack: "borcan 170 g", desc: "Verzi, cu migdală întreagă.", group: "masline", img: "pantry-masline-migdale.jpg" }
   ],
 
   /* Date inițiale de gestiune (demonstrative): [produs, unitate, kg/unitate, cost achiziție fără TVA, preț raft, preț online, valabilitate zile, stoc inițial, zile de la recepție]
@@ -202,6 +221,12 @@ window.TD = {
     ["cocos", "buc", 1, 9, 16, 18, 10, 0, 0],
     ["p-mango-uscat", "buc", 0.1, 9, 16, 18, 180, 60, 20], ["p-ananas-uscat", "buc", 0.1, 8, 15, 17, 180, 50, 20], ["p-chips-cocos", "buc", 0.1, 6, 11, 12, 150, 40, 20],
     ["p-caju", "buc", 0.15, 14, 24, 26, 180, 40, 20], ["p-macadamia", "buc", 0.1, 18, 30, 33, 180, 30, 20], ["p-ciocolata", "buc", 0.1, 9, 16, 18, 240, 80, 20],
-    ["p-miere", "buc", 0.25, 14, 24, 26, 365, 36, 20], ["p-ceai", "buc", 0.05, 7, 13, 14, 365, 40, 20]
+    ["p-miere", "buc", 0.25, 14, 24, 26, 365, 36, 20], ["p-ceai", "buc", 0.05, 7, 13, 14, 365, 40, 20],
+    ["p-smochine", "buc", 0.5, 12, 22, 24, 180, 40, 15], ["p-papaya-uscata", "buc", 0.1, 12, 22, 25, 180, 40, 15], ["p-pitaya-uscata", "buc", 0.05, 10, 19, 21, 180, 30, 15],
+    ["p-pecan", "buc", 0.1, 9, 16, 18, 180, 40, 15], ["p-braziliene", "buc", 0.1, 14, 25, 28, 180, 30, 15], ["p-migdale", "buc", 0.1, 10, 19, 21, 180, 50, 15],
+    ["p-alune", "buc", 0.1, 11, 20, 22, 180, 40, 15], ["p-fistic", "buc", 0.1, 12, 22, 25, 180, 40, 15],
+    ["p-migdale-ciocolata", "buc", 0.1, 9, 16, 18, 240, 40, 15], ["p-alune-ciocolata", "buc", 0.1, 9, 16, 18, 240, 40, 15], ["p-banane-ciocolata", "buc", 0.1, 9, 16, 18, 240, 30, 15], ["p-afine-ciocolata", "buc", 0.1, 9, 16, 18, 240, 30, 15],
+    ["p-ulei", "buc", 0.5, 25, 44, 48, 540, 24, 15], ["p-ulei-bio", "buc", 0.5, 31, 54, 59, 540, 18, 15],
+    ["p-masline-verzi", "buc", 0.25, 9, 16, 18, 365, 36, 15], ["p-masline-negre", "buc", 0.25, 10, 18, 20, 365, 36, 15], ["p-masline-usturoi", "buc", 0.17, 15, 26, 29, 365, 24, 15], ["p-masline-migdale", "buc", 0.17, 15, 26, 29, 365, 24, 15]
   ]
 };

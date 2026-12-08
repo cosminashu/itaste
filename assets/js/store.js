@@ -28,17 +28,18 @@
     };
     TD.sizes.forEach(function (s) { db.settings.sizes[s.id] = s.price; });
     var t = iso(today());
-    TD.seed.forEach(function (r) {
-      var f = TD.fruits.filter(function (x) { return x.id === r[0]; })[0], pa = TD.pantry.filter(function (x) { return x.id === r[0]; })[0];
-      db.products.push({ id: r[0], name: (f || pa).name, cat: f ? "fructe" : "camara", unit: r[1], unitKg: r[2], cost: r[3], priceShelf: r[4], priceOnline: r[5], shelfDays: r[6], minMargin: null, active: true, sku: "IT-" + (100 + db.products.length) });
-      if (r[7] > 0) {
-        var rec = addDays(t, -r[8]);
-        db.lots.push({ id: uid("L"), pid: r[0], qty: r[7], qty0: r[7], cost: r[3], received: rec, expires: addDays(rec, r[6]) });
-      }
-    });
+    TD.seed.forEach(addSeed);
     // un lot vechi, ca să se vadă cum arată un produs expirat în gestiune
     db.lots.push({ id: uid("L"), pid: "guava", qty: 6, qty0: 30, cost: 5, received: addDays(t, -7), expires: addDays(t, -2) });
     save();
+  }
+  function addSeed(r) {
+    var t = iso(today()), f = TD.fruits.filter(function (x) { return x.id === r[0]; })[0], pa = TD.pantry.filter(function (x) { return x.id === r[0]; })[0];
+    db.products.push({ id: r[0], name: (f || pa).name, cat: f ? "fructe" : "camara", unit: r[1], unitKg: r[2], cost: r[3], priceShelf: r[4], priceOnline: r[5], shelfDays: r[6], minMargin: null, active: true, sku: "IT-" + (100 + db.products.length) });
+    if (r[7] > 0) {
+      var rec = addDays(t, -r[8]);
+      db.lots.push({ id: uid("L"), pid: r[0], qty: r[7], qty0: r[7], cost: r[3], received: rec, expires: addDays(rec, r[6]) });
+    }
   }
   function load() {
     try { db = JSON.parse(localStorage.getItem(KEY)); } catch (e) { db = null; }
@@ -49,6 +50,9 @@
     if (st.promoPct == null) st.promoPct = 20;              // reducerea propusă la promoție
     if (st.newMargin == null) st.newMargin = 40;            // marja folosită la prețul propus pentru un produs nou
     db.promos = db.promos || {}; db.aliases = db.aliases || {};
+    // produse adăugate ulterior în catalogul de pornire: intră în gestiune fără resetarea datelor
+    var added = 0; TD.seed.forEach(function (r) { if (!product(r[0])) { addSeed(r); added++; } });
+    if (added) save();
   }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {} }
 
@@ -163,8 +167,11 @@
     return { lines: out, subtotal: r2(sub), pct: pct, total: r2(total), discount: r2(sub - total), next: next, kg: r2(lines.reduce(function (a, l) { return a + l.qty * product(l.pid).unitKg; }, 0)) };
   }
 
-  function itemPrice(it) { return it.type === "custom" ? quoteCustom(it.lines).total : packPrice(it.cid, it.sid); }
-  function itemLines(it) { return it.type === "custom" ? it.lines : compose(it.cid, it.sid, it.qty).lines; }
+  /* produse din cămară puse lângă un pachet */
+  function extrasOf(it) { return (it.extras || []).filter(function (e) { return product(e.pid) && e.qty > 0; }); }
+  function extrasTotal(it) { return r2(extrasOf(it).reduce(function (a, e) { return a + priceOf(product(e.pid), "online") * e.qty; }, 0)); }
+  function itemPrice(it) { return it.type === "custom" ? quoteCustom(it.lines).total : r2(packPrice(it.cid, it.sid) + extrasTotal(it)); }
+  function itemLines(it) { return it.type === "custom" ? it.lines : compose(it.cid, it.sid, it.qty).lines.concat(extrasOf(it).map(function (e) { return { pid: e.pid, qty: e.qty, name: product(e.pid).name }; })); }
 
   /* ---------- Comenzi ---------- */
   function placeOrder(items, customer, pay, delivery) {
@@ -180,7 +187,7 @@
       var price = itemPrice(it), lines = itemLines(it), c = 0;
       lines.forEach(function (l) { c += consume(l.pid, l.qty * it.qty, "online", no, "online"); });
       sub += price * it.qty; cost += c;
-      rows.push({ label: it.type === "custom" ? "Cutia mea" : collection(it.cid).name + " · " + sizeOf(it.sid).name, qty: it.qty, price: price, lines: lines, msg: it.msg || "", date: it.date || "" });
+      rows.push({ label: it.type === "custom" ? (it.side ? "Din cămară" : "Cutia mea") : collection(it.cid).name + " · " + sizeOf(it.sid).name, qty: it.qty, price: price, lines: lines, msg: it.msg || "", date: it.date || "" });
     });
     var ship = delivery === "ridicare" || sub >= db.settings.freeShipping ? 0 : db.settings.shipping;
     var o = { id: no, at: new Date().toISOString(), channel: "online", customer: customer, pay: pay, delivery: delivery, rows: rows, subtotal: r2(sub), ship: ship, total: r2(sub + ship), cost: r2(cost), status: "nouă" };
@@ -201,6 +208,6 @@
     product: product, lotsOf: lotsOf, stock: stock, avgCost: avgCost, floorPrice: floorPrice, minMargin: minMargin, margin: margin, lotState: lotState,
     receive: receive, writeOff: writeOff, compose: compose, available: available, packPrice: packPrice, quoteCustom: quoteCustom,
     promoOf: promoOf, maxPromoPct: maxPromoPct, priceOf: priceOf, setPromo: setPromo, clearPromo: clearPromo, alerts: alerts,
-    itemPrice: itemPrice, placeOrder: placeOrder, sell: sell, sizeOf: sizeOf, collection: collection
+    extrasOf: extrasOf, extrasTotal: extrasTotal, itemPrice: itemPrice, placeOrder: placeOrder, sell: sell, sizeOf: sizeOf, collection: collection
   };
 })();
