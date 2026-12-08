@@ -1,6 +1,6 @@
 # Image credits
 
-All images were downloaded on 2026-12-08, resized to max 2400 px on the long side.
+All images were downloaded on 2026-12-08, resized to max 2400 px on the long side (pantry and later additions: max 1400 px).
 
 - **Unsplash** photos: [Unsplash License](https://unsplash.com/license) - free for commercial use, no attribution required (credit appreciated). Each photo page was checked to show the free Unsplash License (not Unsplash+).
 - **Wikimedia Commons** files: CC0 / public domain as stated on the file page.
@@ -67,3 +67,23 @@ All images were downloaded on 2026-12-08, resized to max 2400 px on the long sid
 | scene-corporate-1.jpg | Ribbon-tied gift box on a white desk with coffee, pens and eucalyptus, overhead (box is printed with a laptop product photo, no logo) | 2400x1600 | https://unsplash.com/photos/Z59RTdT876E | Nicole Wolf | Unsplash License |
 | scene-corporate-2.jpg | Office desk by a window with stacked gift boxes in blurred foreground and laptop, no people | 2400x1349 | https://unsplash.com/photos/lPdsWybn2WQ | TheStandingDesk | Unsplash License |
 | scene-corporate-3.jpg | Bright studio/office shelf and tables with many ribbon-tied white gift boxes, blush tones (tiny maker's emblem on boxes) | 2400x2400 | https://unsplash.com/photos/0SyHbonwl1M | Olivia Bollen | Unsplash License |
+| pantry-alune-ciocolata.jpg | SUBSTITUTE: chocolate-covered kruidnoten (dark/milk/white chocolate-coated biscuit balls, dragee look) on printed burlap | 1048x1400 | https://commons.wikimedia.org/wiki/File:Chocolate-covered_kruidnoten.jpg | Ineke Huizing | CC0 (Wikimedia Commons) |
+| pantry-alune.jpg | Shelled hazelnuts, full-frame pile | 1400x930 | https://commons.wikimedia.org/wiki/File:Pile_of_hazelnuts.jpg | Pawel_Litwin | CC0 (Wikimedia Commons) |
+| pantry-banane-ciocolata.jpg | SUBSTITUTE: chocolate-dipped fruit (banana pieces, pear and orange slices) on a blue surface, overhead | 933x1400 | https://commons.wikimedia.org/wiki/File:Fruits_dipped_in_chocolate_(Unsplash).jpg | Brenda Godinez cravethebenefits | CC0 (Wikimedia Commons) |
+| pantry-braziliene.jpg | Four in-shell Brazil nuts on a wooden surface | 1400x1050 | https://commons.wikimedia.org/wiki/File:BrazilNut1.JPG | Deathworm (en.wikipedia) | Public domain (Wikimedia Commons) |
+| pantry-caju.jpg | Roasted cashew nuts, full-frame pile | 1400x937 | https://commons.wikimedia.org/wiki/File:Pile_of_cashews.jpg | hz_westfalen_de on Pixabay | CC0 (Wikimedia Commons) |
+| pantry-ceai.jpg | Glass of red hibiscus tea beside dried hibiscus flowers on a white plate | 1400x1050 | https://commons.wikimedia.org/wiki/File:%D8%B4%D8%A7%D9%89_%D9%83%D8%B1%D9%83%D8%AF%D9%89_(%D8%B4%D9%8A%D8%B1%D9%8A%D8%A7_%D8%A3%D9%88_%D8%A7%D9%86%D9%82%D8%A7%D8%B1%D8%A7_).jpg | تسابيح بوحة | CC0 (Wikimedia Commons) |
+| pantry-chips-cocos.jpg | Toasted coconut flakes/chips, full-frame close-up | 1400x1400 | https://commons.wikimedia.org/wiki/File:Toasted_coconut_flakes_(1).jpg | Fumikas Sagisavas | CC0 (Wikimedia Commons) |
+| pantry-ciocolata.jpg | Stack of dark chocolate pieces with shavings on black background | 1400x933 | https://commons.wikimedia.org/wiki/File:Micha%C5%82_Grosicki_2017-04-14_(Unsplash).jpg | Michał Grosicki groosheck | CC0 (Wikimedia Commons) |
+| pantry-fistic.jpg | Pistachios in shell, close-up pile | 1400x908 | https://commons.wikimedia.org/wiki/File:Pile_of_pistachios.jpg | Alexas_Fotos on Pixabay | CC0 (Wikimedia Commons) |
+| pantry-macadamia.jpg | Macadamia nuts in shell (one cracked open) in a white spoon on a woven mat | 1400x933 | https://commons.wikimedia.org/wiki/File:Macadamia_nuts,_with_one_cracked_and_exposing_the_nut.jpg | sunnysun0804 | CC0 (Wikimedia Commons) |
+| pantry-mango-uscat.jpg | Heap of dried mango slices in a shop bulk bin (cropped from a shop display photo) | 1333x1400 | https://commons.wikimedia.org/wiki/File:SZ_%E6%B7%B1%E5%9C%B3_Shenzhen_%E9%BE%8D%E8%8F%AF_Longhua_%E9%A8%B0%E9%BE%8D%E8%B7%AF_Tenglong_Road_%E5%BD%A9%E8%99%B9%E5%95%86%E5%A0%B4_Rainbow_Shopping_Mall_shop_%E8%96%9C%E8%A8%98%E7%82%92%E8%B2%A8_March_2024_R12S_mango_dry.jpg | WMaryLockmena Tcsa | CC0 (Wikimedia Commons) |
+| pantry-masline-negre.jpg | Pitted black olives arranged on a grey patterned surface, overhead | 1400x1400 | https://commons.wikimedia.org/wiki/File:Black_olives_(pitted)_-_Massachusetts.jpg | Daderot | CC0 (Wikimedia Commons) |
+| pantry-miere.jpg | Wooden honey dipper dripping into an unlabelled glass jar of honey | 1117x1400 | https://commons.wikimedia.org/wiki/File:Honey_dripper_load.jpg | Matankic | CC0 (Wikimedia Commons) |
+| pantry-migdale.jpg | Almonds in a white ramekin on a wooden board | 1400x933 | https://commons.wikimedia.org/wiki/File:Healthy_Almond_Snack_(Unsplash).jpg | Juan José Valencia Antía juanantia | CC0 (Wikimedia Commons) |
+| pantry-pecan.jpg | Shelled pecan halves arranged among in-shell pecans, full frame | 1400x916 | https://commons.wikimedia.org/wiki/File:Pecans.jpg | Scott Bauer | Public domain (Wikimedia Commons) |
+| pantry-pitaya-uscata.jpg | Freeze-dried red dragon fruit slices, full-frame close-up | 1400x1400 | https://commons.wikimedia.org/wiki/File:Zhejiang_Jiaxing_freeze-dried_dragon_fruit_slices.jpg | Fumikas Sagisavas | CC0 (Wikimedia Commons) |
+| pantry-smochine.jpg | Dried figs on a blue ceramic plate, dark vignette | 1400x1400 | https://commons.wikimedia.org/wiki/File:Dried_figs_-_Massachusetts.jpg | Daderot | CC0 (Wikimedia Commons) |
+| pantry-ulei.jpg | Unlabelled glass bottle of olive oil with cork and a small bowl of oil, light background | 1400x1400 | https://commons.wikimedia.org/wiki/File:Bottle_of_olive_oil.jpg | margenauer from Pixabay | CC0 (Wikimedia Commons) |
+| fruit-cherimoya-1.jpg | Cherimoyas piled in a shop crate (small produce stickers; coconuts at the edge), cropped | 1400x908 | https://commons.wikimedia.org/wiki/File:Cherimoyas.jpg | Apinanaivot | CC0 (Wikimedia Commons) |
+| fruit-coconut-young-1.jpg | Opened young green coconut with two straws on a teal plate | 1400x1050 | https://commons.wikimedia.org/wiki/File:Kelapa_muda_pantai_cikalong_tasikmalaya.jpg | Esther Rossini | CC0 (Wikimedia Commons) |

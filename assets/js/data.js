@@ -23,9 +23,9 @@ window.TD = {
     "col-prima": "hero-exotic-bowl-1.jpg", "col-vizita": "hero-basket-1.jpg", "box": "scene-winter-3.jpg", "builder": "hero-flatlay-2.jpg", "col-scut": "fruit-guava-1.jpg", "col-rasarit": "hero-basket-2.jpg", "col-glow": "fruit-papaya-1.jpg", "col-briza": "fruit-dragon-fruit-2.jpg", "col-craciun": "fruit-pomegranate-2.jpg",
     "fruit-mango": "fruit-mango-1.jpg", "fruit-pitaya": "fruit-dragon-fruit-3.jpg", "fruit-pasiune": "fruit-passion-fruit-1.jpg", "fruit-granadilla": "fruit-granadilla-1.jpg",
     "fruit-mangustan": "fruit-mangosteen-2.jpg", "fruit-litchi": "fruit-lychee-1.jpg", "fruit-longan": "fruit-longan-2.jpg", "fruit-rambutan": "fruit-rambutan-1.jpg",
-    "fruit-papaya": "fruit-papaya-2.jpg", "fruit-guava": "fruit-guava-1.jpg", "fruit-cherimoya": "fruit-custard-apple-1.jpg", "fruit-tamarillo": "fruit-tamarillo-1.jpg",
+    "fruit-papaya": "fruit-papaya-2.jpg", "fruit-guava": "fruit-guava-1.jpg", "fruit-cherimoya": "fruit-cherimoya-1.jpg", "fruit-tamarillo": "fruit-tamarillo-1.jpg",
     "fruit-kumquat": "fruit-kumquat-1.jpg", "fruit-ananas": "fruit-pineapple-1.jpg", "fruit-kaki": "fruit-persimmon-2.jpg", "fruit-rodie": "fruit-pomegranate-1.jpg",
-    "fruit-physalis": "fruit-physalis-1.jpg", "fruit-carambola": "fruit-carambola-1.jpg", "fruit-cocos": "fruit-coconut-1.jpg"
+    "fruit-physalis": "fruit-physalis-1.jpg", "fruit-carambola": "fruit-carambola-1.jpg", "fruit-cocos": "fruit-coconut-young-1.jpg"
   },
 
   fruits: [
@@ -204,7 +204,7 @@ window.TD = {
     { id: "p-miere", name: "Miere de salcâm", pack: "borcan 250 g", desc: "De pus peste tamarillo sau kaki.", group: "dulci", img: "pantry-miere.jpg" },
     { id: "p-ceai", name: "Ceai de hibiscus", pack: "cutie 50 g", desc: "Roșu, acrișor, bun și rece.", group: "dulci", img: "pantry-ceai.jpg" },
     { id: "p-ulei", name: "Ulei de măsline extravirgin", pack: "sticlă 0,5 l", desc: "Presat la rece, fructat.", group: "masline", img: "pantry-ulei.jpg" },
-    { id: "p-ulei-bio", name: "Ulei de măsline extravirgin bio", pack: "sticlă 0,5 l", desc: "Din agricultură ecologică.", group: "masline", img: "pantry-ulei-bio.jpg" },
+    { id: "p-ulei-bio", name: "Ulei de măsline extravirgin bio", pack: "sticlă 0,5 l", desc: "Din agricultură ecologică.", group: "masline", img: "pantry-ulei.jpg" },
     { id: "p-masline-verzi", name: "Măsline verzi", pack: "borcan 250 g", desc: "Cărnoase, în saramură ușoară.", group: "masline", img: "pantry-masline-verzi.jpg" },
     { id: "p-masline-negre", name: "Măsline negre", pack: "borcan 250 g", desc: "Coapte, cu gust plin.", group: "masline", img: "pantry-masline-negre.jpg" },
     { id: "p-masline-usturoi", name: "Măsline cu usturoi", pack: "borcan 170 g", desc: "Marinate cu usturoi și ierburi.", group: "masline", img: "pantry-masline-usturoi.jpg" },
