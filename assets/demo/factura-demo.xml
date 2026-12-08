@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2" xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2" xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2">
+  <cbc:ID>EXF-2041</cbc:ID>
+  <cbc:IssueDate>2026-12-08</cbc:IssueDate>
+  <cbc:InvoiceTypeCode>380</cbc:InvoiceTypeCode>
+  <cbc:DocumentCurrencyCode>RON</cbc:DocumentCurrencyCode>
+  <cac:AccountingSupplierParty><cac:Party><cac:PartyLegalEntity><cbc:RegistrationName>Furnizor Demonstrativ Exotic SRL</cbc:RegistrationName></cac:PartyLegalEntity></cac:Party></cac:AccountingSupplierParty>
+  <cac:AccountingCustomerParty><cac:Party><cac:PartyLegalEntity><cbc:RegistrationName>Danys Impex SD 93 SRL</cbc:RegistrationName></cac:PartyLegalEntity></cac:Party></cac:AccountingCustomerParty>
+  <cac:InvoiceLine><cbc:ID>1</cbc:ID><cbc:InvoicedQuantity unitCode="H87">80</cbc:InvoicedQuantity><cbc:LineExtensionAmount currencyID="RON">688.00</cbc:LineExtensionAmount><cac:Item><cbc:Name>Mango Kent calibru 8</cbc:Name></cac:Item><cac:Price><cbc:PriceAmount currencyID="RON">8.60</cbc:PriceAmount></cac:Price></cac:InvoiceLine>
+  <cac:InvoiceLine><cbc:ID>2</cbc:ID><cbc:InvoicedQuantity unitCode="H87">48</cbc:InvoicedQuantity><cbc:LineExtensionAmount currencyID="RON">648.00</cbc:LineExtensionAmount><cac:Item><cbc:Name>Pitaya rosie (dragon fruit)</cbc:Name></cac:Item><cac:Price><cbc:PriceAmount currencyID="RON">13.50</cbc:PriceAmount></cac:Price></cac:InvoiceLine>
+  <cac:InvoiceLine><cbc:ID>3</cbc:ID><cbc:InvoicedQuantity unitCode="KGM">20</cbc:InvoicedQuantity><cbc:LineExtensionAmount currencyID="RON">820.00</cbc:LineExtensionAmount><cac:Item><cbc:Name>Rambutan</cbc:Name></cac:Item><cac:Price><cbc:PriceAmount currencyID="RON">41.00</cbc:PriceAmount></cac:Price></cac:InvoiceLine>
+  <cac:InvoiceLine><cbc:ID>4</cbc:ID><cbc:InvoicedQuantity unitCode="H87">36</cbc:InvoicedQuantity><cbc:LineExtensionAmount currencyID="RON">320.40</cbc:LineExtensionAmount><cac:Item><cbc:Name>Cocos tanar de baut</cbc:Name></cac:Item><cac:Price><cbc:PriceAmount currencyID="RON">8.90</cbc:PriceAmount></cac:Price></cac:InvoiceLine>
+  <cac:InvoiceLine><cbc:ID>5</cbc:ID><cbc:InvoicedQuantity unitCode="H87">40</cbc:InvoicedQuantity><cbc:LineExtensionAmount currencyID="RON">368.00</cbc:LineExtensionAmount><cac:Item><cbc:Name>Cherimoya</cbc:Name></cac:Item><cac:Price><cbc:PriceAmount currencyID="RON">9.20</cbc:PriceAmount></cac:Price></cac:InvoiceLine>
+  <cac:InvoiceLine><cbc:ID>6</cbc:ID><cbc:InvoicedQuantity unitCode="KGM">12</cbc:InvoicedQuantity><cbc:LineExtensionAmount currencyID="RON">336.00</cbc:LineExtensionAmount><cac:Item><cbc:Name>Feijoa Columbia</cbc:Name></cac:Item><cac:Price><cbc:PriceAmount currencyID="RON">28.00</cbc:PriceAmount></cac:Price></cac:InvoiceLine>
+</Invoice>

@@ -43,6 +43,12 @@
   function load() {
     try { db = JSON.parse(localStorage.getItem(KEY)); } catch (e) { db = null; }
     if (!db || db.ver !== VER) seed();
+    // câmpuri adăugate ulterior: se completează fără să se piardă datele deja introduse
+    var st = db.settings;
+    if (st.promoMinValue == null) st.promoMinValue = 100;   // alertă doar dacă lotul valorează cel puțin atât (lei, la cost)
+    if (st.promoPct == null) st.promoPct = 20;              // reducerea propusă la promoție
+    if (st.newMargin == null) st.newMargin = 40;            // marja folosită la prețul propus pentru un produs nou
+    db.promos = db.promos || {}; db.aliases = db.aliases || {};
   }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {} }
 
@@ -63,6 +69,26 @@
   /* cel mai mic preț (cu TVA) la care marja minimă e respectată */
   function floorPrice(p) { return r2(avgCost(p.id) / (1 - minMargin(p) / 100) * (1 + db.settings.vat / 100)); }
   function margin(price, cost) { var net = price / (1 + db.settings.vat / 100); return net ? (net - cost) / net * 100 : 0; }
+  /* ---------- Promoții pe marfa care se apropie de expirare ---------- */
+  function promoOf(pid) {
+    var pr = db.promos[pid]; if (!pr) return null;
+    if (pr.until < iso(today()) || stock(pid, "magazin") <= 0) { delete db.promos[pid]; save(); return null; }
+    return pr;
+  }
+  /* cea mai mare reducere care încă respectă marja minimă */
+  function maxPromoPct(p) { return Math.max(0, Math.floor((1 - floorPrice(p) / Math.min(p.priceOnline, p.priceShelf)) * 100)); }
+  function priceOf(p, channel) {
+    var base = channel === "magazin" ? p.priceShelf : p.priceOnline, pr = promoOf(p.id);
+    return pr ? r2(Math.min(base, Math.max(base * (1 - pr.pct / 100), floorPrice(p)))) : base;
+  }
+  function setPromo(pid, pct, until) { var p = product(pid); pct = Math.min(+pct, maxPromoPct(p)); if (pct <= 0) return null; db.promos[pid] = { pct: pct, until: until, at: iso(today()) }; save(); return db.promos[pid]; }
+  function clearPromo(pid) { delete db.promos[pid]; save(); }
+  /* loturi mari care se apropie de expirare: candidate la promoție */
+  function alerts() {
+    return db.lots.filter(function (l) { var s = lotState(l); return l.qty > 0 && (s === "repede" || s === "doar-magazin") && l.qty * l.cost >= db.settings.promoMinValue; })
+      .sort(function (a, b) { return a.expires < b.expires ? -1 : 1; })
+      .map(function (l) { var p = product(l.pid), mx = maxPromoPct(p); return { lot: l, product: p, days: daysLeft(l), value: r2(l.qty * l.cost), maxPct: mx, suggest: Math.min(mx, db.settings.promoPct), promo: promoOf(l.pid) }; });
+  }
   function lotState(l) {
     var d = daysLeft(l), life = Math.max(1, Math.round((new Date(l.expires) - new Date(l.received)) / DAY));
     if (d < 0) return "expirat";
@@ -125,11 +151,11 @@
 
   /* ---------- Cutia compusă de client: discount progresiv, fără să coboare sub marja minimă ---------- */
   function quoteCustom(lines) {
-    var sub = 0; lines.forEach(function (l) { sub += product(l.pid).priceOnline * l.qty; });
+    var sub = 0; lines.forEach(function (l) { sub += priceOf(product(l.pid), "online") * l.qty; });
     var tiers = db.settings.tiers.slice().sort(function (a, b) { return a.min - b.min; }), pct = 0, next = null;
     tiers.forEach(function (t) { if (sub >= t.min) pct = t.pct; else if (!next) next = t; });
     var total = 0, out = lines.map(function (l) {
-      var p = product(l.pid), full = p.priceOnline, fl = floorPrice(p);
+      var p = product(l.pid), full = priceOf(p, "online"), fl = floorPrice(p);
       var unit = Math.min(full, Math.max(r2(full * (1 - pct / 100)), fl));
       total += unit * l.qty;
       return { pid: l.pid, qty: l.qty, name: p.name, unit: p.unit, full: full, price: r2(unit), capped: unit > r2(full * (1 - pct / 100)) + 0.001 };
@@ -164,7 +190,7 @@
   function sell(lines, pay) {
     for (var i = 0; i < lines.length; i++) if (stock(lines[i].pid, "magazin") < lines[i].qty) return { error: "Stoc insuficient pentru " + product(lines[i].pid).name + "." };
     var no = "BF-" + (++db.orderNo), sub = 0, cost = 0, rows = [];
-    lines.forEach(function (l) { var p = product(l.pid); cost += consume(l.pid, l.qty, "magazin", no, "magazin"); sub += p.priceShelf * l.qty; rows.push({ label: p.name, qty: l.qty, price: p.priceShelf, lines: [] }); });
+    lines.forEach(function (l) { var p = product(l.pid); cost += consume(l.pid, l.qty, "magazin", no, "magazin"); var pr = priceOf(p, "magazin"); sub += pr * l.qty; rows.push({ label: p.name, qty: l.qty, price: pr, lines: [] }); });
     var o = { id: no, at: new Date().toISOString(), channel: "magazin", customer: {}, pay: pay, rows: rows, subtotal: r2(sub), ship: 0, total: r2(sub), cost: r2(cost), status: "încasată" };
     db.orders.unshift(o); save(); return { order: o };
   }
@@ -174,6 +200,7 @@
     get db() { return db; }, save: save, reset: function () { seed(); }, today: function () { return iso(today()); }, addDays: addDays, daysLeft: daysLeft, r2: r2,
     product: product, lotsOf: lotsOf, stock: stock, avgCost: avgCost, floorPrice: floorPrice, minMargin: minMargin, margin: margin, lotState: lotState,
     receive: receive, writeOff: writeOff, compose: compose, available: available, packPrice: packPrice, quoteCustom: quoteCustom,
+    promoOf: promoOf, maxPromoPct: maxPromoPct, priceOf: priceOf, setPromo: setPromo, clearPromo: clearPromo, alerts: alerts,
     itemPrice: itemPrice, placeOrder: placeOrder, sell: sell, sizeOf: sizeOf, collection: collection
   };
 })();

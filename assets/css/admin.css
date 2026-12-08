@@ -57,3 +57,13 @@ body.adm::after { display: none; }
 .posbtn b { font-size: 14.5px; } .posbtn span { color: var(--sun); font-weight: 700; font-size: 13.5px; } .posbtn small { color: var(--ink-3); font-size: 12px; }
 .flash { position: fixed; right: 20px; bottom: 20px; padding: 13px 18px; border-radius: 12px; background: #cdf56b; color: #10200a; font-weight: 700; opacity: 0; transform: translateY(12px); transition: .3s; pointer-events: none; z-index: 50; max-width: 420px; }
 .flash.on { opacity: 1; transform: none; } .flash.bad { background: #ff7ab2; color: #2a0414; }
+
+.quick { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; align-items: center; }
+.quick .abtn { min-height: 46px; }
+.apanel .quick { margin: 4px 0; }
+.alertbox { margin-bottom: 22px; } .alertbox.hot { border-color: rgba(255, 210, 63, .55); background: rgba(255, 210, 63, .06); }
+.alertbox .arow { flex-wrap: wrap; } .promoset { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; } .promoset .cell { width: 62px; }
+.invdoc { max-height: 420px; overflow: auto; border: 1px solid var(--line); border-radius: 12px; background: #000; }
+.invdoc img { width: 100%; display: block; } .invdoc iframe { width: 100%; height: 420px; border: 0; background: #fff; }
+.lifegrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
+.atable td .cell { max-width: 100%; } .atable td select { max-width: 220px; }

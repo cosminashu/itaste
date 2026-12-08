@@ -216,9 +216,9 @@
     function card(p) {
       var f = byId(TD.fruits, p.id), pa = byId(TD.pantry, p.id) || { pack: "", desc: "" }, q = sel[p.id] || 0, st = S.stock(p.id, "online");
       return '<article class="bitem' + (q ? " on" : "") + '">' +
-        '<div class="bitem-img">' + (f ? '<img src="' + img(f.img) + '" alt="" loading="lazy">' : "<span>" + esc(p.name.charAt(0)) + "</span>") + (st <= step(p) * 5 ? "<em>ultimele " + qf(st, p.unit) + "</em>" : "") + "</div>" +
+        '<div class="bitem-img">' + (f ? '<img src="' + img(f.img) + '" alt="" loading="lazy">' : "<span>" + esc(p.name.charAt(0)) + "</span>") + (st <= step(p) * 5 ? "<em>ultimele " + qf(st, p.unit) + "</em>" : "") + (S.promoOf(p.id) ? '<em class="promo">−' + Math.round((1 - S.priceOf(p, "online") / p.priceOnline) * 100) + "%</em>" : "") + "</div>" +
         '<div class="bitem-body"><h3>' + esc(p.name) + "</h3><p>" + esc(f ? "„" + f.nick + "”" : [pa.pack, pa.desc].filter(Boolean).join(" · ")) + "</p>" +
-        '<div class="bitem-foot"><div class="price">' + lei(p.priceOnline) + "<small>/ " + (p.unit === "kg" ? "kg" : "bucată") + "</small></div>" +
+        '<div class="bitem-foot"><div class="price">' + (S.promoOf(p.id) ? '<s class="was">' + lei(p.priceOnline) + "</s> " : "") + lei(S.priceOf(p, "online")) + "<small>/ " + (p.unit === "kg" ? "kg" : "bucată") + "</small></div>" +
         (q ? '<span class="qty"><button data-b="-1" data-p="' + p.id + '" aria-label="Scade">−</button><span>' + String(q).replace(".", ",") + '</span><button data-b="1" data-p="' + p.id + '" aria-label="Adaugă">+</button></span>'
            : '<button class="btn btn-ghost btn-sm" data-b="1" data-p="' + p.id + '">Adaugă</button>') + "</div></div></article>";
     }

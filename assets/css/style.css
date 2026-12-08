@@ -576,3 +576,5 @@ img.broken { visibility: hidden; }
   .bitem-foot .price { font-size: 17px; }
   .bitem-foot .btn, .bitem-foot .qty { width: 100%; justify-content: center; }
 }
+.price .was { font-size: .7em; font-weight: 500; opacity: .6; margin-right: 2px; }
+.bitem-img em.promo { left: auto; right: 10px; background: var(--g-sunset); color: #1a0714; }

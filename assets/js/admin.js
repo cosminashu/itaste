@@ -9,7 +9,48 @@
   var dmy = function (s) { return s.slice(8, 10) + "." + s.slice(5, 7) + "." + s.slice(0, 4); };
   var TABS = [["panou", "Panou"], ["stoc", "Stoc și loturi"], ["receptie", "Recepție marfă"], ["produse", "Produse și prețuri"], ["pachete", "Pachete"], ["comenzi", "Comenzi"], ["casa", "Casă magazin"], ["setari", "Setări"], ["export", "Export"]];
   var STATE = { ok: ["În termen", "ok"], repede: ["De vândut repede", "warn"], "doar-magazin": ["Doar la raft", "warn"], expirat: ["Expirat", "bad"] };
+  var inv = null, showNew = false;
   function db() { return S.db; }
+  function norm(t) { return String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim(); }
+  /* potrivește denumirea de pe factură cu un produs din gestiune */
+  function match(name) {
+    var n = norm(name), al = db().aliases[n]; if (al && S.product(al)) return al;
+    var best = "", score = 0, tk = n.split(" ");
+    db().products.forEach(function (p) {
+      var pn = norm(p.name), sc = 0;
+      if (n.indexOf(pn) >= 0 || pn.indexOf(n) >= 0) sc = 10 + pn.length;
+      else pn.split(" ").forEach(function (w) { if (w.length >= 4 && tk.indexOf(w) >= 0) sc += w.length; });
+      if (sc > score) { score = sc; best = p.id; }
+    });
+    return best || "nou";
+  }
+  function line(name, qty, unit, cost) { var pid = match(name), p = S.product(pid); return { name: name, qty: qty, unit: unit, cost: cost, pid: name ? pid : "", days: p ? p.shelfDays : 7 }; }
+  function first(el, tag) { var x = el.getElementsByTagNameNS("*", tag); return x.length ? x[0] : null; }
+  function txt(el, tag) { var x = el && first(el, tag); return x ? x.textContent.trim() : ""; }
+  /* citește o factură în format e-Factura (UBL XML) */
+  function parseXml(text, fileName) {
+    var doc = new DOMParser().parseFromString(text, "application/xml"), rows = doc.getElementsByTagNameNS("*", "InvoiceLine");
+    if (doc.getElementsByTagName("parsererror").length || !rows.length) return null;
+    var head = function (tag) { var c = doc.documentElement.children; for (var i = 0; i < c.length; i++) if (c[i].localName === tag) return c[i].textContent.trim(); return ""; };
+    var sup = first(doc, "AccountingSupplierParty");
+    var out = { no: head("ID"), date: head("IssueDate"), supplier: txt(sup, "RegistrationName") || txt(sup, "Name"), file: fileName, auto: true, lines: [] };
+    Array.prototype.forEach.call(rows, function (r) {
+      var q = first(r, "InvoicedQuantity"), u = q ? (q.getAttribute("unitCode") || "") : "";
+      out.lines.push(line(txt(r, "Name"), q ? +q.textContent : 0, /^(KGM|KG)$/i.test(u) ? "kg" : "buc", +txt(first(r, "Price") || r, "PriceAmount") || 0));
+    });
+    return out;
+  }
+  function loadFile(f) {
+    if (!f) return;
+    if (/\.xml$/i.test(f.name) || /xml/.test(f.type)) {
+      var rd = new FileReader();
+      rd.onload = function () { var x = parseXml(rd.result, f.name); if (!x) return flash("Fișierul nu pare o factură e-Factura (XML).", true); inv = x; flash("Factura " + x.no + " a fost citită: " + x.lines.length + " rânduri."); draw(); };
+      rd.readAsText(f);
+    } else {
+      inv = { no: "", date: S.today(), supplier: "", file: f.name, auto: false, kind: /pdf/i.test(f.type) || /\.pdf$/i.test(f.name) ? "pdf" : "img", url: URL.createObjectURL(f), lines: [line("", 1, "buc", 0)] };
+      draw();
+    }
+  }
   function chip(t, k) { return '<span class="tag ' + (k || "") + '">' + esc(t) + "</span>"; }
   function allLots(pid) { return db().lots.filter(function (l) { return l.qty > 0 && (!pid || l.pid === pid); }).sort(function (a, b) { return a.expires < b.expires ? -1 : 1; }); }
   function flash(m, bad) { var f = document.getElementById("flash"); f.textContent = m; f.className = "flash on" + (bad ? " bad" : ""); clearTimeout(flash.t); flash.t = setTimeout(function () { f.className = "flash"; }, 3500); }
@@ -24,7 +65,18 @@
     var net = (on + mg) / (1 + db().settings.vat / 100), noi = db().orders.filter(function (o) { return o.status === "nouă"; }).length;
     var packsOff = []; TD.collections.forEach(function (c) { TD.sizes.forEach(function (s) { if (!S.compose(c.id, s.id).ok) packsOff.push(c.name + " · " + s.name); }); });
     var loss = 0; db().movements.forEach(function (m) { if (m.type === "pierdere") loss += -m.value; });
-    return '<div class="kpis">' +
+    var al = S.alerts(), promos = Object.keys(db().promos).filter(function (k) { return S.promoOf(k); });
+    return '<div class="quick"><a class="abtn primary" href="#receptie" data-scan>Scanează factura furnizorului</a><a class="abtn" href="#receptie">+ Recepție marfă</a><a class="abtn" href="#produse" data-new>+ Produs nou</a><a class="abtn" href="#casa">Casă magazin</a></div>' +
+      '<section class="apanel alertbox' + (al.length ? " hot" : "") + '"><h3>Se apropie de expirare — de pus la promoție' + (al.length ? " " + chip(al.length + (al.length === 1 ? " lot" : " loturi"), "warn") : "") + "</h3>" +
+      (al.length ? al.map(function (a) {
+        var p = a.product, d = a.days, when = d <= 0 ? "expiră azi" : "mai are " + d + (d === 1 ? " zi" : " zile");
+        var right = a.promo ? chip("Promoție −" + a.promo.pct + "% până la " + dmy(a.promo.until), "ok") + ' <button class="abtn sm" data-unpromo="' + p.id + '">Oprește</button>'
+          : a.maxPct > 0 ? '<span class="promoset">−<input class="cell" type="number" min="1" max="' + a.maxPct + '" value="' + a.suggest + '" id="pp-' + a.lot.id + '">% <button class="abtn sm primary" data-promo="' + p.id + '" data-lot="' + a.lot.id + '" data-until="' + a.lot.expires + '">Pornește promoția</button></span>'
+          : chip("marja minimă nu permite reducere", "bad");
+        return row3(p.name, num(a.lot.qty) + " " + p.unit + " · " + when + " · " + lei(a.value) + " la cost" + (a.promo ? " · acum " + lei(S.priceOf(p, "online")) + " online, " + lei(S.priceOf(p, "magazin")) + " la raft" : a.maxPct > 0 ? " · reducere maximă permisă de marjă: " + a.maxPct + "%" : ""), right);
+      }).join("") : empty("Niciun lot mare aproape de expirare. Alerta apare când un lot de cel puțin " + lei(db().settings.promoMinValue) + " (la cost) intră în ultimele " + db().settings.warnPct + "% din valabilitate.")) +
+      (promos.length ? '<p class="amuted">Promoții active: ' + promos.map(function (k) { return esc(S.product(k).name) + " −" + db().promos[k].pct + "%"; }).join(", ") + ". Se opresc singure la data expirării lotului sau când se termină stocul.</p>" : "") + "</section>" +
+      '<div class="kpis">' +
       kpi("Valoare stoc (la cost)", lei(val), lots.length + " loturi active") +
       kpi("Vânzări azi", lei(on + mg), "online " + lei(on) + " · magazin " + lei(mg)) +
       kpi("Marjă brută azi", net ? pc((net - cost) / net * 100) : "—", "țintă minimă " + db().settings.minMargin + "%") +
@@ -58,7 +110,7 @@
   /* ---------- Recepție ---------- */
   function vReceptie() {
     var pre = vReceptie.pid || db().products[0].id, p = S.product(pre);
-    return '<div class="acols"><form class="apanel aform" id="f-rec"><h3>Intrare nouă în stoc</h3>' +
+    return vFactura() + '<div class="acols"><form class="apanel aform" id="f-rec"><h3>Intrare manuală în stoc</h3>' +
       fld("Produs", '<select name="pid">' + db().products.map(function (x) { return '<option value="' + x.id + '"' + (x.id === pre ? " selected" : "") + ">" + esc(x.name) + " (" + x.unit + ")</option>"; }).join("") + "</select>") +
       '<div class="two">' + fld("Cantitate", '<input name="qty" type="number" step="0.01" min="0.01" required>') + fld("Cost achiziție / unitate, fără TVA", '<input name="cost" type="number" step="0.01" min="0" value="' + p.cost + '" required>') + "</div>" +
       '<div class="two">' + fld("Data recepției", '<input name="received" type="date" value="' + S.today() + '" required>') + fld("Valabilitate (zile)", '<input name="shelfDays" type="number" min="1" value="' + p.shelfDays + '" required>') + "</div>" +
@@ -66,18 +118,52 @@
       '<button class="abtn primary">Înregistrează recepția</button><p class="amuted">Data expirării se calculează din data recepției plus valabilitatea. Costul introdus devine noul cost de achiziție al produsului.</p></form>' +
       panel("Ultimele recepții", db().movements.filter(function (m) { return m.type === "recepție"; }).slice(-8).reverse().map(function (m) { return row3(S.product(m.pid).name, num(m.qty) + " " + S.product(m.pid).unit + " · " + new Date(m.at).toLocaleString("ro-RO") + (m.ref ? " · " + m.ref : ""), lei(m.value)); }).join("") || empty("Nicio recepție înregistrată încă.")) + "</div>";
   }
+  function vFactura() {
+    var btns = '<div class="quick"><label class="abtn primary">Fotografiază factura<input type="file" accept="image/*" capture="environment" data-inv hidden></label><label class="abtn">Încarcă factură (XML e-Factura, PDF sau poză)<input type="file" accept=".xml,text/xml,application/xml,application/pdf,image/*" data-inv hidden></label><button class="abtn" data-demo>Încearcă cu o factură demonstrativă</button></div>';
+    if (!inv) return '<section class="apanel" style="margin-bottom:16px"><h3>Recepție din factura furnizorului</h3>' + btns + '<p class="amuted">Factura în format e-Factura (fișierul XML din SPV) este citită automat: rândurile, cantitățile și costurile se completează singure, tu doar verifici. La poză sau PDF, documentul apare alături și completezi rândurile; citirea automată a pozelor se activează în versiunea pe server.</p></section>';
+    var opts = function (l) { return '<option value=""' + (l.pid === "" ? " selected" : "") + ">— nu se recepționează</option>" + '<option value="nou"' + (l.pid === "nou" ? " selected" : "") + ">+ Produs nou</option>" + db().products.map(function (p) { return '<option value="' + p.id + '"' + (p.id === l.pid ? " selected" : "") + ">" + esc(p.name) + " (" + p.unit + ")</option>"; }).join(""); };
+    var n = inv.lines.filter(function (l) { return l.pid && l.qty > 0; }).length, tot = 0;
+    var rows = inv.lines.map(function (l, i) {
+      var p = S.product(l.pid), exp = S.addDays(inv.date || S.today(), +l.days || 0); tot += l.qty * l.cost;
+      var c = function (k, w, type) { return '<input class="cell" style="width:' + w + 'px;text-align:' + (type ? "left" : "right") + '" ' + (type ? "" : 'type="number" step="0.01" ') + 'data-il="' + i + '" data-k="' + k + '" value="' + esc(l[k]) + '">'; };
+      return "<tr><td>" + c("name", 230, "text") + "</td><td>" + c("qty", 80) + '</td><td><select data-il="' + i + '" data-k="unit"><option' + (l.unit === "buc" ? " selected" : "") + ">buc</option><option" + (l.unit === "kg" ? " selected" : "") + ">kg</option></select>" + (p && p.unit !== l.unit ? " " + chip("în gestiune: " + p.unit, "warn") : "") + "</td><td>" + c("cost", 90) + '</td><td><select data-il="' + i + '" data-k="pid">' + opts(l) + "</select>" + (l.pid === "nou" ? " " + chip("se creează", "ok") : "") + "</td><td>" + c("days", 64) + "</td><td>" + (l.pid ? dmy(exp) : "—") + '</td><td class="r"><button class="abtn sm" data-ildel="' + i + '" aria-label="Șterge rândul">×</button></td></tr>';
+    }).join("");
+    return '<section class="apanel" style="margin-bottom:16px"><h3>Factură ' + (inv.auto ? chip("citită automat", "ok") : chip("de completat", "warn")) + "</h3>" +
+      '<div class="aform four">' + fld("Număr factură", '<input data-ih="no" value="' + esc(inv.no) + '">') + fld("Data", '<input type="date" data-ih="date" value="' + esc(inv.date) + '">') + fld("Furnizor", '<input data-ih="supplier" value="' + esc(inv.supplier) + '">') + fld("Fișier", '<input value="' + esc(inv.file) + '" disabled>') + "</div>" +
+      (inv.url ? '<div class="invdoc">' + (inv.kind === "pdf" ? '<iframe src="' + inv.url + '" title="Factura încărcată"></iframe>' : '<img src="' + inv.url + '" alt="Factura încărcată">') + "</div>" : "") +
+      '<div class="atable"><table><thead><tr><th>Denumire pe factură</th><th>Cantitate</th><th>UM</th><th>Cost fără TVA</th><th>Produs în gestiune</th><th>Valab. zile</th><th>Expiră</th><th></th></tr></thead><tbody>' + rows + "</tbody></table></div>" +
+      '<div class="quick"><button class="abtn primary" data-invok' + (n ? "" : " disabled") + ">Înregistrează recepția (" + n + (n === 1 ? " rând" : " rânduri") + " · " + lei(tot) + ')</button><button class="abtn" data-iladd>+ Rând</button><button class="abtn" data-invx>Renunță</button></div>' +
+      '<p class="amuted">Verifică potrivirea fiecărui rând. Potrivirile confirmate se țin minte pentru facturile următoare. Un produs nou primește un preț propus la marja de ' + db().settings.newMargin + "%, pe care îl poți schimba în „Produse și prețuri”.</p></section>";
+  }
+  function commitInvoice() {
+    var doc = "F " + (inv.no || "fără număr") + (inv.supplier ? " · " + inv.supplier : ""), k = 0, s = db().settings;
+    inv.lines.forEach(function (l) {
+      if (!l.pid || !(l.qty > 0)) return;
+      var pid = l.pid;
+      if (pid === "nou") {
+        pid = "x-" + Date.now().toString(36) + k; var pr = Math.ceil(l.cost / (1 - s.newMargin / 100) * (1 + s.vat / 100) * 2) / 2;
+        db().products.push({ id: pid, name: l.name || "Produs nou", cat: "fructe", unit: l.unit, unitKg: l.unit === "kg" ? 1 : 0.2, cost: +l.cost, priceShelf: pr, priceOnline: pr, shelfDays: +l.days || 7, minMargin: null, active: true, sku: "IT-" + (100 + db().products.length) });
+      }
+      if (l.name) db().aliases[norm(l.name)] = pid;
+      S.receive({ pid: pid, qty: +l.qty, cost: +l.cost, received: inv.date || S.today(), shelfDays: +l.days || S.product(pid).shelfDays, doc: doc }); k++;
+    });
+    inv = null; flash("Recepție înregistrată din factură: " + k + (k === 1 ? " lot nou." : " loturi noi.")); draw();
+  }
   function fld(l, inner) { return "<label><span>" + esc(l) + "</span>" + inner + "</label>"; }
 
   /* ---------- Produse și prețuri ---------- */
   function vProduse() {
     var inp = function (p, k, step) { return '<input class="cell" type="number" step="' + (step || "0.01") + '" data-p="' + p.id + '" data-k="' + k + '" value="' + (p[k] == null ? "" : p[k]) + '"' + (k === "minMargin" ? ' placeholder="' + db().settings.minMargin + '"' : "") + ">"; };
     return '<p class="amuted">Costul este fără TVA; prețurile de vânzare includ TVA ' + db().settings.vat + "%. „Preț minim” este cel mai mic preț la care marja minimă e respectată — niciun discount de pe site nu coboară sub el.</p>" +
+      '<div class="quick"><button class="abtn primary" data-new>' + (showNew ? "Ascunde formularul" : "+ Adaugă produs") + '</button><a class="abtn" href="#receptie">+ Recepție marfă</a></div>' + (showNew ? newForm() : "") +
       '<div class="atable"><table><thead><tr><th>Produs</th><th>Unit.</th><th class="r">Cost achiziție</th><th class="r">Preț raft</th><th class="r">Marjă raft</th><th class="r">Preț online</th><th class="r">Marjă online</th><th class="r">Marjă min. %</th><th class="r">Preț minim</th><th class="r">Valab. zile</th><th>Activ</th></tr></thead><tbody>' +
       db().products.map(function (p) {
         var c = S.avgCost(p.id), fl = S.floorPrice(p), ms = S.margin(p.priceShelf, c), mo = S.margin(p.priceOnline, c), mm = S.minMargin(p);
-        return "<tr><td><b>" + esc(p.name) + "</b><small>" + esc(p.sku) + '</small></td><td>' + p.unit + '</td><td class="r">' + inp(p, "cost") + '</td><td class="r">' + inp(p, "priceShelf") + '</td><td class="r">' + chip(pc(ms), ms < mm ? "bad" : "ok") + '</td><td class="r">' + inp(p, "priceOnline") + '</td><td class="r">' + chip(pc(mo), mo < mm ? "bad" : "ok") + '</td><td class="r">' + inp(p, "minMargin", "1") + '</td><td class="r">' + lei(fl) + '</td><td class="r">' + inp(p, "shelfDays", "1") + '</td><td><input type="checkbox" data-p="' + p.id + '" data-k="active"' + (p.active ? " checked" : "") + "></td></tr>";
-      }).join("") + "</tbody></table></div>" +
-      '<form class="apanel aform" id="f-prod" style="margin-top:20px"><h3>Produs nou</h3><div class="four">' +
+        return "<tr><td><b>" + esc(p.name) + "</b>" + (S.promoOf(p.id) ? " " + chip("promoție −" + S.promoOf(p.id).pct + "%", "warn") : "") + "<small>" + esc(p.sku) + '</small></td><td>' + p.unit + '</td><td class="r">' + inp(p, "cost") + '</td><td class="r">' + inp(p, "priceShelf") + '</td><td class="r">' + chip(pc(ms), ms < mm ? "bad" : "ok") + '</td><td class="r">' + inp(p, "priceOnline") + '</td><td class="r">' + chip(pc(mo), mo < mm ? "bad" : "ok") + '</td><td class="r">' + inp(p, "minMargin", "1") + '</td><td class="r">' + lei(fl) + '</td><td class="r">' + inp(p, "shelfDays", "1") + '</td><td><input type="checkbox" data-p="' + p.id + '" data-k="active"' + (p.active ? " checked" : "") + "></td></tr>";
+      }).join("") + "</tbody></table></div>";
+  }
+  function newForm() {
+    return '<form class="apanel aform" id="f-prod" style="margin-bottom:16px"><h3>Produs nou</h3><div class="four">' +
       fld("Denumire", '<input name="name" required>') + fld("Categorie", '<select name="cat"><option value="fructe">Fructe proaspete</option><option value="camara">Cămară</option></select>') + fld("Unitate", '<select name="unit"><option value="buc">bucată</option><option value="kg">kg</option></select>') + fld("Greutate / unitate (kg)", '<input name="unitKg" type="number" step="0.01" value="0.2" required>') +
       fld("Cost achiziție", '<input name="cost" type="number" step="0.01" required>') + fld("Preț raft", '<input name="priceShelf" type="number" step="0.01" required>') + fld("Preț online", '<input name="priceOnline" type="number" step="0.01" required>') + fld("Valabilitate (zile)", '<input name="shelfDays" type="number" value="7" required>') +
       '</div><button class="abtn primary">Adaugă produsul</button></form>';
@@ -107,8 +193,8 @@
   /* ---------- Casă magazin ---------- */
   function vCasa() {
     var prods = db().products.filter(function (p) { return p.active && S.stock(p.id, "magazin") > 0; }), tot = 0;
-    var lines = Object.keys(pos).filter(function (k) { return pos[k] > 0; }).map(function (k) { var p = S.product(k); tot += p.priceShelf * pos[k]; return row3(p.name, num(pos[k]) + " " + p.unit + " × " + lei(p.priceShelf), lei(p.priceShelf * pos[k]) + ' <button class="abtn sm" data-pos="' + k + '" data-d="-1">−</button>'); });
-    return '<div class="acols wide"><section class="apanel"><h3>Atinge un produs ca să-l adaugi</h3><div class="posgrid">' + prods.map(function (p) { return '<button class="posbtn" data-pos="' + p.id + '" data-d="1"><b>' + esc(p.name) + "</b><span>" + lei(p.priceShelf) + " / " + p.unit + "</span><small>stoc " + num(S.stock(p.id, "magazin")) + "</small></button>"; }).join("") + "</div></section>" +
+    var lines = Object.keys(pos).filter(function (k) { return pos[k] > 0; }).map(function (k) { var p = S.product(k); var ps = S.priceOf(p, "magazin"); tot += ps * pos[k]; return row3(p.name, num(pos[k]) + " " + p.unit + " × " + lei(ps), lei(ps * pos[k]) + ' <button class="abtn sm" data-pos="' + k + '" data-d="-1">−</button>'); });
+    return '<div class="acols wide"><section class="apanel"><h3>Atinge un produs ca să-l adaugi</h3><div class="posgrid">' + prods.map(function (p) { return '<button class="posbtn" data-pos="' + p.id + '" data-d="1"><b>' + esc(p.name) + "</b><span>" + lei(S.priceOf(p, "magazin")) + " / " + p.unit + (S.promoOf(p.id) ? " · promoție" : "") + "</span><small>stoc " + num(S.stock(p.id, "magazin")) + "</small></button>"; }).join("") + "</div></section>" +
       '<section class="apanel"><h3>Bon curent</h3>' + (lines.join("") || empty("Niciun produs pe bon.")) + '<div class="arow total"><div><b>Total</b></div><div><b>' + lei(tot) + '</b></div></div><div class="two"><button class="abtn primary" data-sell="numerar"' + (tot ? "" : " disabled") + '>Încasează numerar</button><button class="abtn primary" data-sell="card"' + (tot ? "" : " disabled") + '>Încasează card</button></div><p class="amuted">Vânzarea scade stocul la prețul de raft. Bonul fiscal nu se tipărește încă: legătura cu casa de marcat se face după ce alegem modelul.</p></section></div>';
   }
 
@@ -117,6 +203,8 @@
     var s = db().settings, n = function (k, l, step) { return fld(l, '<input type="number" step="' + (step || "1") + '" data-set="' + k + '" value="' + s[k] + '">'); };
     return '<div class="acols"><section class="apanel aform"><h3>Profitabilitate și valabilitate</h3>' +
       n("minMargin", "Marjă brută minimă (%) — sub ea nu coboară niciun discount") + n("minDaysOnline", "Zile minime rămase ca un lot să se vândă online") + n("warnPct", "Prag „de vândut repede” (% din valabilitate rămasă)") + n("vat", "TVA produse (%)") + "</section>" +
+      '<section class="apanel aform"><h3>Alerte și promoții</h3>' + n("promoMinValue", "Alertă doar pentru loturi de cel puțin (lei, la cost)") + n("promoPct", "Reducere propusă la promoție (%)") + n("newMargin", "Marja folosită la prețul propus pentru un produs nou (%)") + '<p class="amuted">Alerta apare pe Panou când un lot destul de mare intră în ultima parte a valabilității (pragul de mai sus, „de vândut repede”). Promoția nu coboară niciodată sub marja minimă.</p></section>' +
+      '<section class="apanel aform"><h3>Durata de viață pe produs (zile)</h3><p class="amuted">Timpul aproximativ de la recepție până la expirare. Se propune automat la fiecare recepție și îl poți schimba pe lot.</p><div class="lifegrid">' + db().products.map(function (p) { return "<label><span>" + esc(p.name) + '</span><input type="number" min="1" data-p="' + p.id + '" data-k="shelfDays" value="' + p.shelfDays + '"></label>'; }).join("") + "</div></section>" +
       '<section class="apanel aform"><h3>Discount progresiv — cutia compusă de client</h3>' + s.tiers.map(function (t, i) { return '<div class="two">' + fld("De la valoarea (lei)", '<input type="number" data-tier="' + i + '" data-k="min" value="' + t.min + '">') + fld("Reducere (%)", '<input type="number" data-tier="' + i + '" data-k="pct" value="' + t.pct + '">') + "</div>"; }).join("") + '<p class="amuted">Reducerea se aplică întregii cutii, dar fiecare produs se oprește la prețul lui minim.</p></section>' +
       '<section class="apanel aform"><h3>Prețurile pachetelor și livrarea</h3>' + TD.sizes.map(function (z) { return fld("Preț " + z.name + " (~" + z.kg + " kg), lei cu TVA", '<input type="number" data-size="' + z.id + '" value="' + s.sizes[z.id] + '">'); }).join("") + n("shipping", "Cost livrare curier (lei)") + n("freeShipping", "Livrare gratuită de la (lei)") + "</section>" +
       '<section class="apanel"><h3>Date de test</h3><p class="amuted">Readuce gestiunea la datele demonstrative inițiale. Șterge comenzile, recepțiile și modificările de preț făcute în acest browser.</p><button class="abtn" data-reset>Resetează datele de test</button></section></div>';
@@ -141,8 +229,13 @@
   var VIEWS = { panou: vPanou, stoc: vStoc, receptie: vReceptie, produse: vProduse, pachete: vPachete, comenzi: vComenzi, casa: vCasa, setari: vSetari, export: vExport };
   function draw() {
     if (!VIEWS[tab]) tab = "panou";
-    document.getElementById("atabs").innerHTML = TABS.map(function (t) { return '<a href="#' + t[0] + '"' + (t[0] === tab ? ' aria-current="page"' : "") + ">" + t[1] + "</a>"; }).join("");
-    root.innerHTML = "<h1>" + esc(TABS.filter(function (t) { return t[0] === tab; })[0][1]) + "</h1>" + VIEWS[tab]();
+    try {
+      var na = S.alerts().filter(function (a) { return !a.promo; }).length;
+      document.getElementById("atabs").innerHTML = TABS.map(function (t) { return '<a href="#' + t[0] + '"' + (t[0] === tab ? ' aria-current="page"' : "") + ">" + t[1] + (t[0] === "panou" && na ? ' <span class="tag warn">' + na + "</span>" : "") + "</a>"; }).join("");
+      root.innerHTML = "<h1>" + esc(TABS.filter(function (t) { return t[0] === tab; })[0][1]) + "</h1>" + VIEWS[tab]();
+    } catch (err) {
+      root.innerHTML = '<section class="apanel"><h3>Gestiunea nu s-a putut afișa</h3><p class="amuted">' + esc(err && err.message) + '</p><button class="abtn" data-reset>Resetează datele de test</button></section>';
+    }
   }
   window.addEventListener("hashchange", function () { tab = location.hash.slice(1); draw(); window.scrollTo(0, 0); });
 
@@ -151,6 +244,14 @@
     if (d.off) { S.writeOff(d.off, null, "scos din gestiune"); flash("Lotul a fost scos din stoc ca pierdere."); draw(); }
     else if (d.open) { open[d.open] = !open[d.open]; draw(); }
     else if (d.rec) { vReceptie.pid = d.rec; }
+    else if ("new" in d) { showNew = t.tagName === "A" ? true : !showNew; if (t.tagName !== "A") draw(); }
+    else if ("demo" in d) { fetch("assets/demo/factura-demo.xml").then(function (r) { return r.text(); }).then(function (x) { inv = parseXml(x, "factura-demo.xml"); flash("Factura demonstrativă a fost citită: " + inv.lines.length + " rânduri."); draw(); }).catch(function () { flash("Factura demonstrativă nu s-a putut încărca.", true); }); }
+    else if ("invok" in d) { commitInvoice(); }
+    else if ("invx" in d) { inv = null; draw(); }
+    else if ("iladd" in d) { inv.lines.push(line("", 1, "buc", 0)); draw(); }
+    else if (d.ildel) { inv.lines.splice(+d.ildel, 1); draw(); }
+    else if (d.promo) { var pr = S.setPromo(d.promo, +document.getElementById("pp-" + d.lot).value, d.until); flash(pr ? "Promoție pornită: −" + pr.pct + "% la " + S.product(d.promo).name + ", pe site și la raft." : "Marja minimă nu permite această reducere.", !pr); draw(); }
+    else if (d.unpromo) { S.clearPromo(d.unpromo); flash("Promoție oprită."); draw(); }
     else if (d.pos) { var p = S.product(d.pos), n = (pos[d.pos] || 0) + (p.unit === "kg" ? 0.5 : 1) * +d.d; if (n > S.stock(d.pos, "magazin")) return flash("Stoc insuficient.", true); pos[d.pos] = Math.max(0, n); draw(); }
     else if (d.sell) { var r = S.sell(Object.keys(pos).filter(function (k) { return pos[k] > 0; }).map(function (k) { return { pid: k, qty: pos[k] }; }), d.sell); if (r.error) return flash(r.error, true); pos = {}; flash("Vânzare " + r.order.id + " încasată: " + lei(r.order.total)); draw(); }
     else if ("reset" in d) { S.reset(); pos = {}; open = {}; flash("Datele de test au fost resetate."); draw(); }
@@ -158,6 +259,10 @@
   });
   root.addEventListener("change", function (e) {
     var t = e.target, d = t.dataset, s = db().settings;
+    if ("inv" in d) { loadFile(t.files[0]); return; }
+    if (d.ih) { inv[d.ih] = t.value; draw(); return; }
+    if (d.il) { var L = inv.lines[+d.il]; L[d.k] = d.k === "name" || d.k === "unit" || d.k === "pid" ? t.value : +t.value; if (d.k === "pid" && S.product(t.value)) L.days = S.product(t.value).shelfDays; if (d.k === "name" && !L.pid) L.pid = match(t.value); draw(); return; }
+    if (t.id && t.id.indexOf("pp-") === 0) return;
     if (d.p) { var p = S.product(d.p); p[d.k] = d.k === "active" ? t.checked : t.value === "" ? null : +t.value; if (d.k !== "minMargin" && p[d.k] == null) p[d.k] = 0; S.save(); draw(); flash("Salvat."); }
     else if (d.set) { s[d.set] = +t.value; S.save(); flash("Salvat."); }
     else if (d.tier) { s.tiers[+d.tier][d.k] = +t.value; S.save(); flash("Salvat."); }
