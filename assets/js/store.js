@@ -87,10 +87,12 @@
     return pr;
   }
   /* cea mai mare reducere care încă respectă marja minimă */
-  function maxPromoPct(p) { return Math.max(0, Math.floor((1 - floorPrice(p) / Math.min(p.priceOnline, p.priceShelf)) * 100)); }
+  /* promoțiile pe marfa aproape expirată pot coborî până la costul de achiziție (cu TVA), nu mai jos */
+  function costFloor(p) { return r2(avgCost(p.id) * (1 + db.settings.vat / 100)); }
+  function maxPromoPct(p) { return Math.max(0, Math.floor((1 - costFloor(p) / Math.min(p.priceOnline, p.priceShelf)) * 100)); }
   function priceOf(p, channel) {
     var base = channel === "magazin" ? p.priceShelf : p.priceOnline, pr = promoOf(p.id);
-    return pr ? r2(Math.min(base, Math.max(base * (1 - pr.pct / 100), floorPrice(p)))) : base;
+    return pr ? r2(Math.min(base, Math.max(base * (1 - pr.pct / 100), costFloor(p)))) : base;
   }
   function setPromo(pid, pct, until) { var p = product(pid); pct = Math.min(+pct, maxPromoPct(p)); if (pct <= 0) return null; db.promos[pid] = { pct: pct, until: until, at: iso(today()) }; save(); return db.promos[pid]; }
   function clearPromo(pid) { delete db.promos[pid]; save(); }
@@ -268,7 +270,7 @@
     get db() { return db; }, save: save, reset: function () { seed(); }, today: function () { return iso(today()); }, addDays: addDays, daysLeft: daysLeft, r2: r2,
     product: product, lotsOf: lotsOf, stock: stock, avgCost: avgCost, floorPrice: floorPrice, minMargin: minMargin, margin: margin, lotState: lotState,
     receive: receive, writeOff: writeOff, REASONS: REASONS, inventory: inventory, salesRate: salesRate, reorder: reorder, reserved: reserved, setStatus: setStatus, findByCode: findByCode, compose: compose, available: available, packPrice: packPrice, quoteCustom: quoteCustom,
-    promoOf: promoOf, maxPromoPct: maxPromoPct, priceOf: priceOf, setPromo: setPromo, clearPromo: clearPromo, alerts: alerts,
+    promoOf: promoOf, costFloor: costFloor, maxPromoPct: maxPromoPct, priceOf: priceOf, setPromo: setPromo, clearPromo: clearPromo, alerts: alerts,
     extrasOf: extrasOf, extrasTotal: extrasTotal, itemPrice: itemPrice, placeOrder: placeOrder, sell: sell, sizeOf: sizeOf, collection: collection
   };
 })();
