@@ -4,7 +4,7 @@
    (tabele: products, lots, movements, orders, settings). Toată logica de preț și stoc trece prin acest fișier. */
 (function () {
   "use strict";
-  var TD = window.TD, KEY = "itaste_db", VER = 3, DAY = 86400000, db;
+  var TD = window.TD, KEY = "itaste_db", VER = 4, DAY = 86400000, db;
 
   function today() { var d = new Date(); d.setHours(0, 0, 0, 0); return d; }
   function iso(d) { return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }

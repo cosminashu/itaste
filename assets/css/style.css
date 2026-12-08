@@ -589,3 +589,10 @@ img.broken { visibility: hidden; }
 .upsell { display: grid; gap: 12px; min-width: 0; } .cart-layout > .stack { min-width: 0; }
 .nav a { padding: 9px 11px; }
 @media (max-width: 1220px) { .nav a { padding: 16px 8px; } }
+.catbar { position: sticky; top: 73px; z-index: 60; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -12px 18px; padding: 12px; background: rgba(12, 7, 22, 0.86); backdrop-filter: blur(16px); border-bottom: 1px solid var(--line); }
+.catbar::-webkit-scrollbar { display: none; }
+.catbar .filter { flex: 0 0 auto; white-space: nowrap; padding: 10px 16px; }
+.catsec { scroll-margin-top: 150px; margin-bottom: 44px; }
+.catsec-h { font-size: 26px; letter-spacing: -0.03em; margin-bottom: 16px; display: flex; align-items: baseline; gap: 10px; }
+.catsec-h span { font: 600 14px var(--f-body); color: var(--ink-3); letter-spacing: 0; }
+.builder > div, #pantry .wrap { min-width: 0; }

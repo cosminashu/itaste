@@ -173,9 +173,9 @@ window.TD = {
   ],
 
   sizes: [
-    { id: "golf", name: "Golf", kg: 2, count: 5, varieties: "4–5", price: 169, serves: "pentru 1–2 persoane" },
-    { id: "laguna", name: "Lagună", kg: 4, count: 8, varieties: "7–8", price: 289, serves: "pentru o familie · livrare inclusă" },
-    { id: "arhipelag", name: "Arhipelag", kg: 6, count: 12, varieties: "10–12", price: 479, serves: "pentru o masă mare" }
+    { id: "golf", name: "Golf", kg: 2, count: 5, varieties: "4–5", price: 168, serves: "pentru 1–2 persoane" },
+    { id: "laguna", name: "Lagună", kg: 4, count: 8, varieties: "7–8", price: 315, serves: "pentru o familie · livrare inclusă" },
+    { id: "arhipelag", name: "Arhipelag", kg: 6, count: 12, varieties: "10–12", price: 488, serves: "pentru o masă mare" }
   ],
 
   /* Cămara (pantry): produse cu termen lung, care pot intra în cutia compusă de client */
@@ -212,21 +212,21 @@ window.TD = {
   /* Date inițiale de gestiune (demonstrative): [produs, unitate, kg/unitate, cost achiziție fără TVA, preț raft, preț online, valabilitate zile, stoc inițial, zile de la recepție]
      Prețurile de vânzare includ TVA. Se editează din panoul de gestiune. */
   seed: [
-    ["mango", "buc", 0.45, 9, 16, 18, 7, 60, 1], ["pitaya", "buc", 0.4, 14, 24, 27, 8, 40, 2], ["pasiune", "buc", 0.06, 2.2, 4, 4.5, 14, 300, 3],
-    ["granadilla", "buc", 0.1, 3, 5.5, 6, 14, 120, 2], ["mangustan", "buc", 0.09, 5, 9, 10, 7, 200, 1], ["litchi", "kg", 1, 38, 62, 69, 6, 30, 1],
-    ["longan", "kg", 1, 34, 56, 62, 7, 18, 2], ["rambutan", "kg", 1, 42, 68, 75, 5, 25, 3], ["papaya", "buc", 0.9, 16, 28, 31, 6, 24, 1],
-    ["guava", "buc", 0.2, 5, 9, 10, 5, 50, 2], ["cherimoya", "buc", 0.35, 9, 16, 18, 5, 0, 0], ["tamarillo", "buc", 0.08, 3.2, 6, 6.5, 10, 80, 2],
-    ["kumquat", "kg", 1, 26, 44, 49, 14, 20, 3], ["ananas", "buc", 0.5, 9, 16, 18, 7, 45, 5], ["kaki", "buc", 0.25, 3, 6, 6.5, 12, 90, 2],
-    ["rodie", "buc", 0.35, 5, 9, 10, 30, 70, 5], ["physalis", "buc", 0.1, 6, 11, 12, 10, 100, 2], ["carambola", "buc", 0.12, 5, 9, 10, 6, 60, 5],
-    ["cocos", "buc", 1, 9, 16, 18, 10, 0, 0],
-    ["p-mango-uscat", "buc", 0.1, 9, 16, 18, 180, 60, 20], ["p-ananas-uscat", "buc", 0.1, 8, 15, 17, 180, 50, 20], ["p-chips-cocos", "buc", 0.1, 6, 11, 12, 150, 40, 20],
-    ["p-caju", "buc", 0.15, 14, 24, 26, 180, 40, 20], ["p-macadamia", "buc", 0.1, 18, 30, 33, 180, 30, 20], ["p-ciocolata", "buc", 0.1, 9, 16, 18, 240, 80, 20],
+    ["mango", "buc", 0.45, 8.62, 16, 17.4, 7, 60, 1], ["pitaya", "buc", 0.4, 11.4, 21.15, 23, 8, 40, 2], ["pasiune", "buc", 0.06, 3.25, 6.05, 6.55, 14, 300, 3],
+    ["granadilla", "buc", 0.1, 3.91, 7.25, 7.9, 14, 120, 2], ["mangustan", "buc", 0.09, 5.18, 9.6, 10.45, 7, 200, 1], ["litchi", "kg", 1, 45.76, 84.95, 92.35, 6, 30, 1],
+    ["longan", "kg", 1, 62.7, 116.45, 126.55, 7, 18, 2], ["rambutan", "kg", 1, 52.75, 97.95, 106.45, 5, 25, 3], ["papaya", "buc", 0.9, 13.9, 25.8, 28.05, 6, 24, 1],
+    ["guava", "buc", 0.2, 2.48, 4.6, 5, 5, 50, 2], ["cherimoya", "buc", 0.35, 2.95, 5.45, 5.95, 5, 0, 0], ["tamarillo", "buc", 0.08, 3.07, 5.7, 6.2, 10, 80, 2],
+    ["kumquat", "kg", 1, 20.66, 38.35, 41.7, 14, 20, 3], ["ananas", "buc", 0.5, 19.52, 36.25, 39.4, 7, 45, 5], ["kaki", "buc", 0.25, 2.53, 4.7, 5.1, 12, 90, 2],
+    ["rodie", "buc", 0.35, 3.07, 5.7, 6.2, 30, 70, 5], ["physalis", "buc", 0.1, 6, 11, 12, 10, 100, 2], ["carambola", "buc", 0.12, 2.11, 3.9, 4.25, 6, 60, 5],
+    ["cocos", "buc", 1, 8, 14.85, 16.15, 10, 0, 0],
+    ["p-mango-uscat", "buc", 0.1, 10.28, 19.1, 20.75, 180, 60, 20], ["p-ananas-uscat", "buc", 0.1, 10.58, 19.65, 21.35, 180, 50, 20], ["p-chips-cocos", "buc", 0.1, 6, 11, 12, 150, 40, 20],
+    ["p-caju", "buc", 0.15, 19.03, 35.35, 38.4, 180, 40, 20], ["p-macadamia", "buc", 0.1, 17.47, 32.45, 35.25, 180, 30, 20], ["p-ciocolata", "buc", 0.1, 9, 16, 18, 240, 80, 20],
     ["p-miere", "buc", 0.25, 14, 24, 26, 365, 36, 20], ["p-ceai", "buc", 0.05, 7, 13, 14, 365, 40, 20],
-    ["p-smochine", "buc", 0.5, 12, 22, 24, 180, 40, 15], ["p-papaya-uscata", "buc", 0.1, 12, 22, 25, 180, 40, 15], ["p-pitaya-uscata", "buc", 0.05, 10, 19, 21, 180, 30, 15],
-    ["p-pecan", "buc", 0.1, 9, 16, 18, 180, 40, 15], ["p-braziliene", "buc", 0.1, 14, 25, 28, 180, 30, 15], ["p-migdale", "buc", 0.1, 10, 19, 21, 180, 50, 15],
-    ["p-alune", "buc", 0.1, 11, 20, 22, 180, 40, 15], ["p-fistic", "buc", 0.1, 12, 22, 25, 180, 40, 15],
-    ["p-migdale-ciocolata", "buc", 0.1, 9, 16, 18, 240, 40, 15], ["p-alune-ciocolata", "buc", 0.1, 9, 16, 18, 240, 40, 15], ["p-banane-ciocolata", "buc", 0.1, 9, 16, 18, 240, 30, 15], ["p-afine-ciocolata", "buc", 0.1, 9, 16, 18, 240, 30, 15],
-    ["p-ulei", "buc", 0.5, 25, 44, 48, 540, 24, 15], ["p-ulei-bio", "buc", 0.5, 31, 54, 59, 540, 18, 15],
-    ["p-masline-verzi", "buc", 0.25, 9, 16, 18, 365, 36, 15], ["p-masline-negre", "buc", 0.25, 10, 18, 20, 365, 36, 15], ["p-masline-usturoi", "buc", 0.17, 15, 26, 29, 365, 24, 15], ["p-masline-migdale", "buc", 0.17, 15, 26, 29, 365, 24, 15]
+    ["p-smochine", "buc", 0.5, 10.75, 19.95, 21.7, 180, 40, 15], ["p-papaya-uscata", "buc", 0.1, 14.64, 27.2, 29.55, 180, 40, 15], ["p-pitaya-uscata", "buc", 0.05, 8.35, 15.5, 16.85, 180, 30, 15],
+    ["p-pecan", "buc", 0.1, 8.27, 15.35, 16.7, 180, 40, 15], ["p-braziliene", "buc", 0.1, 14.34, 26.65, 28.95, 180, 30, 15], ["p-migdale", "buc", 0.1, 10.31, 19.15, 20.8, 180, 50, 15],
+    ["p-alune", "buc", 0.1, 11.32, 21, 22.85, 180, 40, 15], ["p-fistic", "buc", 0.1, 12.44, 23.1, 25.1, 180, 40, 15],
+    ["p-migdale-ciocolata", "buc", 0.1, 8.99, 16.7, 18.15, 240, 40, 15], ["p-alune-ciocolata", "buc", 0.1, 8.8, 16.35, 17.75, 240, 40, 15], ["p-banane-ciocolata", "buc", 0.1, 9.02, 16.75, 18.2, 240, 30, 15], ["p-afine-ciocolata", "buc", 0.1, 8.94, 16.6, 18.05, 240, 30, 15],
+    ["p-ulei", "buc", 0.5, 23.41, 43.45, 47.25, 540, 24, 15], ["p-ulei-bio", "buc", 0.5, 29.73, 55.2, 60, 540, 18, 15],
+    ["p-masline-verzi", "buc", 0.25, 20.93, 38.85, 42.25, 365, 36, 15], ["p-masline-negre", "buc", 0.25, 22.32, 41.45, 45.05, 365, 36, 15], ["p-masline-usturoi", "buc", 0.17, 14.79, 27.45, 29.85, 365, 24, 15], ["p-masline-migdale", "buc", 0.17, 14.72, 27.3, 29.7, 365, 24, 15]
   ]
 };

@@ -221,10 +221,38 @@
     draw();
   }
 
+  /* ---------- Categorii: bară fixă sus, toate categoriile una sub alta, se marchează cea la care ai ajuns ---------- */
+  function catSections(bar, list, groups, itemsOf, card) {
+    var used = groups.filter(function (g) { return itemsOf(g[0]).length; });
+    if (!bar.dataset.ready) {
+      bar.dataset.ready = "1"; bar.classList.add("catbar"); list.className = "catlist";
+      bar.innerHTML = used.map(function (g, i) { return '<button class="filter" data-go="' + g[0] + '" aria-pressed="' + (i === 0) + '">' + esc(g[1]) + "</button>"; }).join("");
+      bar.addEventListener("click", function (e) {
+        var b = e.target.closest("[data-go]"); if (!b) return;
+        var sec = $('[data-sec="' + b.dataset.go + '"]', list); if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+      var tick = false, spy = function () {
+        tick = false;
+        var line = bar.getBoundingClientRect().bottom + 24, cur = null;
+        $$("[data-sec]", list).forEach(function (s) { if (s.getBoundingClientRect().top <= line) cur = s.dataset.sec; });
+        cur = cur || (used[0] && used[0][0]);
+        $$("[data-go]", bar).forEach(function (b) {
+          var on = b.dataset.go === cur; if (String(on) === b.getAttribute("aria-pressed")) return;
+          b.setAttribute("aria-pressed", on);
+          if (on) bar.scrollTo({ left: b.offsetLeft - bar.clientWidth / 2 + b.offsetWidth / 2, behavior: "smooth" });
+        });
+      };
+      window.addEventListener("scroll", function () { if (!tick) { tick = true; setTimeout(spy, 60); } }, { passive: true });
+    }
+    list.innerHTML = used.map(function (g) { return '<section class="catsec" data-sec="' + g[0] + '"><h2 class="catsec-h">' + esc(g[1]) + ' <span>' + itemsOf(g[0]).length + '</span></h2><div class="bgrid">' + itemsOf(g[0]).map(card).join("") + "</div></section>"; }).join("");
+  }
+
   /* ---------- Cutia mea: orice produs din stoc, cu discount progresiv ---------- */
   function builder() {
     var root = $("#builder"); if (!root) return;
-    var sel = {}, cat = "toate";
+    var sel = {};
+    var groups = [["fructe", "Fructe proaspete"]].concat(TD.pantryGroups).concat([["altele", "Altele"]]);
+    function groupOf(p) { return p.cat === "fructe" ? "fructe" : (byId(TD.pantry, p.id) || {}).group || "altele"; }
     var prods = S.db.products.filter(function (p) { return p.active && S.stock(p.id, "online") > 0; });
     function step(p) { return p.unit === "kg" ? 0.5 : 1; }
     function lines() { return Object.keys(sel).filter(function (k) { return sel[k] > 0; }).map(function (k) { return { pid: k, qty: sel[k] }; }); }
@@ -238,7 +266,7 @@
            : '<button class="btn btn-ghost btn-sm" data-b="1" data-p="' + p.id + '">Adaugă</button>') + "</div></div></article>";
     }
     function draw() {
-      $("#b-grid").innerHTML = prods.filter(function (p) { return cat === "toate" || (cat === "fructe" ? p.cat === "fructe" : (byId(TD.pantry, p.id) || {}).group === cat); }).map(card).join("");
+      catSections($("#b-filters"), $("#b-grid"), groups, function (g) { return prods.filter(function (p) { return groupOf(p) === g; }); }, card);
       var ls = lines(), q = S.quoteCustom(ls), tiers = set.tiers, max = tiers[tiers.length - 1].min * 1.1;
       $("#b-sum").innerHTML =
         '<h2 class="h3">Cutia ta</h2>' +
@@ -259,8 +287,6 @@
         if (n > S.stock(p.id, "online")) { toast("Atât avem în stoc azi."); return; }
         sel[p.id] = Math.max(0, n); draw(); return;
       }
-      var f = e.target.closest("[data-bc]");
-      if (f) { cat = f.dataset.bc; $$("[data-bc]", root).forEach(function (x) { x.setAttribute("aria-pressed", x === f); }); draw(); return; }
       if (e.target.closest("#b-add") && lines().length) {
         cart.add({ type: "custom", lines: lines(), msg: "", date: deliveryDays()[0], dateIso: deliveryDays(true)[0] }); sel = {}; draw();
         toast('Cutia ta e în coș ✓ <a href="cos.html">Vezi coșul →</a>');
@@ -282,21 +308,18 @@
   }
   function pantryPage() {
     var root = $("#pantry"); if (!root) return;
-    var grp = "toate";
     function inCart(pid) { var side = cart.get().filter(function (x) { return x.side; })[0], l = side && side.lines.filter(function (x) { return x.pid === pid; })[0]; return l ? l.qty : 0; }
     function draw() {
-      var list = TD.pantry.filter(function (x) { var p = S.product(x.id); return p && p.active && (grp === "toate" || x.group === grp); });
-      $("#p-filters").innerHTML = [["toate", "Toate"]].concat(TD.pantryGroups).map(function (g) { return '<button class="filter" data-pg="' + g[0] + '" aria-pressed="' + (grp === g[0]) + '">' + esc(g[1]) + "</button>"; }).join("");
-      $("#p-grid").innerHTML = list.map(function (x) {
+      var list = TD.pantry.filter(function (x) { var p = S.product(x.id); return p && p.active; });
+      catSections($("#p-filters"), $("#p-grid"), TD.pantryGroups, function (g) { return list.filter(function (x) { return x.group === g; }); }, function (x) {
         var p = S.product(x.id), st = S.stock(x.id, "online"), q = inCart(x.id);
         return '<article class="bitem' + (q ? " on" : "") + '"><div class="bitem-img"><span>' + esc(x.name.charAt(0)) + '</span><img src="' + img(x.img) + '" alt="' + esc(x.name) + '" loading="lazy" onerror="this.remove()">' + (S.promoOf(p.id) ? '<em class="promo">−' + Math.round((1 - S.priceOf(p, "online") / p.priceOnline) * 100) + "%</em>" : "") + "</div>" +
           '<div class="bitem-body"><h3>' + esc(x.name) + "</h3><p>" + esc(x.pack + " · " + x.desc) + "</p>" +
           '<div class="bitem-foot"><div class="price">' + (S.promoOf(p.id) ? '<s class="was">' + lei(p.priceOnline) + "</s> " : "") + lei(S.priceOf(p, "online")) + "</div>" +
           (st <= 0 ? '<span class="stockchip">Revine curând</span>' : q ? '<span class="qty"><button data-pa="-1" data-p="' + x.id + '" aria-label="Scade">−</button><span>' + q + '</span><button data-pa="1" data-p="' + x.id + '" aria-label="Adaugă">+</button></span>' : '<button class="btn btn-ghost btn-sm" data-pa="1" data-p="' + x.id + '">Adaugă în coș</button>') + "</div></div></article>";
-      }).join("");
+      });
     }
     root.addEventListener("click", function (e) {
-      var f = e.target.closest("[data-pg]"); if (f) { grp = f.dataset.pg; draw(); return; }
       var b = e.target.closest("[data-pa]"); if (!b) return;
       if (addSide(b.dataset.p, +b.dataset.pa) && +b.dataset.pa > 0 && inCart(b.dataset.p) === 1) toast('Adăugat în coș ✓ <a href="cos.html">Vezi coșul →</a>');
       draw();
