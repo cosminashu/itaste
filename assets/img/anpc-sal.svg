@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="250" height="50" viewBox="0 0 250 50" role="img" aria-label="ANPC — Soluționarea alternativă a litigiilor">
+<!-- SUBSTITUENT: se înlocuiește cu pictograma oficială SAL (250x50 px) descărcată de pe anpc.ro, conform Ordinului ANPC 449/2022 modificat prin Ordinul 270/2026 -->
+<rect width="250" height="50" rx="6" fill="#fff"/><rect x="1" y="1" width="248" height="48" rx="5" fill="none" stroke="#1d3c8f" stroke-width="2"/>
+<rect x="8" y="8" width="52" height="34" rx="4" fill="#1d3c8f"/><text x="34" y="31" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">ANPC</text>
+<text x="70" y="22" font-family="Arial,Helvetica,sans-serif" font-size="12.5" font-weight="700" fill="#1d3c8f">Soluționarea alternativă</text>
+<text x="70" y="38" font-family="Arial,Helvetica,sans-serif" font-size="12.5" font-weight="700" fill="#1d3c8f">a litigiilor (SAL)</text>
+</svg>

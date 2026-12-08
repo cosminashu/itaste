@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Finalizează comanda — Tropilife</title>
+<meta name="description" content="Finalizarea comenzii Tropilife.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=DM+Sans:opsz,wght@9..40,400..700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="icon" href="assets/img/favicon.svg">
+</head>
+<body data-page="comanda">
+<main id="main">
+
+<section class="page-hero">
+  <div class="aurora soft"><i></i><i></i><i></i><i></i></div>
+  
+  <div class="wrap">
+    <span class="eyebrow">Comandă</span>
+    <h1>Ultimul pas. <span class="serif grad">Promitem.</span></h1>
+    <p class="lead">Datele tale pentru factură și datele celui care primește cadoul.</p>
+  </div>
+</section>
+
+<section class="section section-tight" style="padding-top:0">
+  <div class="wrap cart-layout">
+    <form class="stack" data-demo="Plata și trimiterea comenzii vor fi activate în etapa următoare (procesator de plăți, e-mailuri de confirmare, facturare).">
+      <div class="card form">
+        <h2 class="h3">Datele tale</h2>
+        <div class="form-2">
+          <div class="field"><label for="k-n">Nume și prenume</label><input class="input" id="k-n" autocomplete="name" required></div>
+          <div class="field"><label for="k-e">E-mail (pentru confirmare și factură)</label><input class="input" id="k-e" type="email" autocomplete="email" required></div>
+        </div>
+        <div class="form-2">
+          <div class="field"><label for="k-t">Telefon</label><input class="input" id="k-t" type="tel" autocomplete="tel" required></div>
+          <div class="field"><label for="k-pj">Factură pe</label><select class="select" id="k-pj"><option>Persoană fizică</option><option>Firmă (CUI la pasul următor)</option></select></div>
+        </div>
+      </div>
+      <div class="card form">
+        <h2 class="h3">Cine primește cadoul</h2>
+        <div class="form-2">
+          <div class="field"><label for="k-dn">Numele destinatarului</label><input class="input" id="k-dn" required></div>
+          <div class="field"><label for="k-dt">Telefonul destinatarului</label><input class="input" id="k-dt" type="tel" required></div>
+        </div>
+        <div class="field"><label for="k-da">Adresa destinatarului (stradă, număr, bloc, apartament)</label><input class="input" id="k-da" required></div>
+        <div class="form-2">
+          <div class="field"><label for="k-dl">Localitate</label><input class="input" id="k-dl" required></div>
+          <div class="field"><label for="k-dj">Județ</label><input class="input" id="k-dj" required></div>
+        </div>
+        <p class="small muted">Curierul sună destinatarul înainte de livrare, ca fructele să nu aștepte în frig. Îi folosim datele doar pentru această livrare.</p>
+      </div>
+      <div class="card form">
+        <h2 class="h3">Plata</h2>
+        <div class="opts">
+          <div class="opt opt-row"><input type="radio" name="pay" id="p1" checked><label class="lbl" for="p1"><b>Card online</b><span>Visa, Mastercard, Apple Pay, Google Pay</span></label></div>
+          <div class="opt opt-row"><input type="radio" name="pay" id="p2"><label class="lbl" for="p2"><b>Ramburs la curier</b><span>Disponibil doar când cadoul ajunge la tine</span></label></div>
+          <div class="opt opt-row"><input type="radio" name="pay" id="p3"><label class="lbl" for="p3"><b>Ordin de plată</b><span>Pentru firme, pe baza facturii proforme</span></label></div>
+        </div>
+        <label class="check"><input type="checkbox" required><span>Am citit și accept <a href="termeni.html">Termenii și condițiile</a> și am luat la cunoștință <a href="confidentialitate.html">Politica de confidențialitate</a>.</span></label>
+        <label class="check"><input type="checkbox" required><span>Înțeleg că fructele proaspete sunt produse perisabile și că, potrivit art. 16 lit. d) din OUG 34/2014, nu beneficiez de dreptul de retragere de 14 zile. Drepturile mele privind conformitatea produselor rămân neschimbate (<a href="retur.html">detalii</a>).</span></label>
+        <button class="btn btn-primary btn-block" type="submit">Comandă cu obligație de plată</button>
+      </div>
+    </form>
+    <aside class="card summary" id="checkout-summary"></aside>
+  </div>
+</section>
+
+</main>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>
