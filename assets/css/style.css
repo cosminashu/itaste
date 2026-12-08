@@ -125,7 +125,7 @@ ul { margin: 0; padding: 0; list-style: none; }
   border-bottom: 1px solid var(--line);
 }
 .header .wrap { display: flex; align-items: center; gap: 28px; height: 72px; }
-.logo { display: inline-flex; align-items: center; gap: 11px; font-family: var(--f-display); font-weight: 700; font-size: 25px; letter-spacing: -0.035em; text-transform: lowercase; }
+.logo { display: inline-flex; align-items: center; gap: 11px; font-family: var(--f-display); font-weight: 700; font-size: 25px; letter-spacing: -0.035em; }
 .logo-mark { width: 32px; height: 32px; flex: none; }
 .logo b { background: var(--g-sunset); -webkit-background-clip: text; background-clip: text; color: transparent; font-weight: 800; }
 .nav { display: flex; gap: 4px; margin-left: auto; }
@@ -531,3 +531,48 @@ ul { margin: 0; padding: 0; list-style: none; }
 .fruit-img { background: var(--g-sunset); }
 .wrapcard-img, .split-media { background: var(--g-lagoon); }
 img.broken { visibility: hidden; }
+
+/* ---------- Disponibilitate din stoc ---------- */
+.pack.soldout .pack-img img { filter: grayscale(0.85) brightness(0.7); }
+.stockchip { left: auto !important; right: 14px; }
+.stockchip.in { background: rgba(184, 240, 58, 0.92) !important; color: #10200a !important; }
+.opt input:disabled + .lbl { opacity: 0.4; cursor: not-allowed; }
+
+/* ---------- Compune cutia ta ---------- */
+.builder { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 28px; align-items: start; }
+.bgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; }
+.bitem { border-radius: var(--r); overflow: hidden; background: var(--surface); border: 1.5px solid var(--line); display: flex; flex-direction: column; transition: border-color 0.25s, transform 0.3s var(--ease); }
+.bitem.on { border-color: var(--sun); }
+.bitem-img { aspect-ratio: 4 / 3; position: relative; overflow: hidden; background: var(--g-lagoon); display: grid; place-items: center; }
+.bitem-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.bitem-img span { font-family: var(--f-display); font-weight: 800; font-size: 64px; color: rgba(255, 255, 255, 0.9); }
+.bitem-img em { position: absolute; left: 10px; top: 10px; font-style: normal; font-size: 11.5px; font-weight: 700; padding: 4px 9px; border-radius: 999px; background: rgba(12, 7, 22, 0.75); color: var(--sun); }
+.bitem-body { padding: 14px 16px 16px; display: grid; gap: 6px; flex: 1; }
+.bitem-body h3 { font-size: 18px; letter-spacing: -0.02em; }
+.bitem-body p { font-size: 13.5px; color: var(--ink-2); line-height: 1.4; }
+.bitem-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: auto; padding-top: 8px; }
+.bitem-foot .price { font-size: 19px; } .bitem-foot .price small { display: inline; margin-left: 3px; }
+.bitem-foot .qty { margin: 0; }
+.blines { display: grid; gap: 8px; font-size: 14.5px; max-height: 300px; overflow: auto; }
+.tierbar { position: relative; height: 10px; border-radius: 999px; background: var(--surface-2); margin: 26px 0 6px; }
+.tierbar i { position: absolute; inset: 0 auto 0 0; border-radius: 999px; background: var(--g-lime); transition: width 0.5s var(--ease); }
+.tierbar b { position: absolute; top: -24px; transform: translateX(-50%); font-size: 12px; font-weight: 800; color: var(--ink-3); }
+.tierbar b::after { content: ""; position: absolute; left: 50%; top: 22px; width: 2px; height: 14px; background: var(--ink-3); }
+.tierbar b.hit { color: var(--lime); } .tierbar b.hit::after { background: var(--lime); }
+.bmobile { display: none; }
+.summary s { font-size: 13px; }
+@media (max-width: 980px) {
+  .builder { grid-template-columns: 1fr; }
+  .builder .summary { position: static; }
+  .bmobile { display: flex; width: 100%; min-width: 0; }
+  .bgrid { grid-template-columns: repeat(2, 1fr); }
+  body[data-page="cutia"] .footer { padding-bottom: 120px; }
+}
+.bitem-foot .price { white-space: nowrap; }
+@media (max-width: 560px) {
+  .bgrid { gap: 10px; }
+  .bitem-body { padding: 12px; }
+  .bitem-foot { flex-direction: column; align-items: stretch; }
+  .bitem-foot .price { font-size: 17px; }
+  .bitem-foot .btn, .bitem-foot .qty { width: 100%; justify-content: center; }
+}

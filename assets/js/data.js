@@ -1,4 +1,4 @@
-/* Tropilife — datele site-ului (concept).
+/* iTaste — datele site-ului (concept).
    Prețurile, gramajele și datele firmei marcate „de completat” sunt orientative și se validează înainte de lansare. */
 window.TD = {
   shipping: 25,
@@ -12,7 +12,7 @@ window.TD = {
     address: "[de completat — sediul social din certificatul ONRC]",
     phone: "[telefon de completat]",
     phoneHref: "",
-    email: "contact@tropilife.ro",
+    email: "contact@itaste.ro",
     hours: "luni–vineri, 9:00–18:00"
   },
 
@@ -20,9 +20,7 @@ window.TD = {
   img: {
     "hero-main": "hero-dark-1.jpg", "hero-float": "fruit-mangosteen-1.jpg", "cta-bg": "hero-flatlay-3.jpg",
     "scene-winter": "scene-winter-1.jpg", "scene-beach": "scene-beach-1.jpg", "scene-corporate": "scene-corporate-3.jpg", "scene-hands": "hero-hands-1.jpg",
-    "col-prima": "hero-exotic-bowl-1.jpg", "col-scut": "fruit-guava-1.jpg", "col-rasarit": "hero-basket-2.jpg", "col-glow": "fruit-papaya-1.jpg", "col-briza": "fruit-dragon-fruit-2.jpg", "col-craciun": "fruit-pomegranate-2.jpg",
-    /* ambalaje: imagini provizorii — se înlocuiesc cu fotografiile reale / generate ale cutiei, lădiței și coșului */
-    "wrap-cutie": "scene-winter-3.jpg", "wrap-ladita": "hero-dark-2.jpg", "wrap-cos": "hero-basket-1.jpg",
+    "col-prima": "hero-exotic-bowl-1.jpg", "col-vizita": "hero-basket-1.jpg", "box": "scene-winter-3.jpg", "builder": "hero-flatlay-2.jpg", "col-scut": "fruit-guava-1.jpg", "col-rasarit": "hero-basket-2.jpg", "col-glow": "fruit-papaya-1.jpg", "col-briza": "fruit-dragon-fruit-2.jpg", "col-craciun": "fruit-pomegranate-2.jpg",
     "fruit-mango": "fruit-mango-1.jpg", "fruit-pitaya": "fruit-dragon-fruit-3.jpg", "fruit-pasiune": "fruit-passion-fruit-1.jpg", "fruit-granadilla": "fruit-granadilla-1.jpg",
     "fruit-mangustan": "fruit-mangosteen-2.jpg", "fruit-litchi": "fruit-lychee-1.jpg", "fruit-longan": "fruit-longan-2.jpg", "fruit-rambutan": "fruit-rambutan-1.jpg",
     "fruit-papaya": "fruit-papaya-2.jpg", "fruit-guava": "fruit-guava-1.jpg", "fruit-cherimoya": "fruit-custard-apple-1.jpg", "fruit-tamarillo": "fruit-tamarillo-1.jpg",
@@ -136,6 +134,12 @@ window.TD = {
       desc: "Biletul de îmbarcare. Am ales fructele pe care le iubește toată lumea de la prima gustare — nimic prea ciudat, nimic greu de desfăcut — și am pus lângă fiecare o fișă clară: cu ce seamănă, cum îl tai, când e copt.",
       claim: "Fiecare fruct vine cu fișa lui: poreclă, gust, cum se desface și când e copt.",
       fruits: ["mango", "pitaya", "pasiune", "litchi", "ananas", "physalis", "mangustan", "rambutan", "papaya", "carambola", "granadilla", "kumquat"] },
+    { id: "la-prieteni", name: "La Prieteni", benefit: "vizita", benefitLabel: "În vizită", tag: "când nu știi cu ce să mergi",
+      badge: "Gata în 2 minute", img: "col-vizita", alt: "Coș cu fructe tropicale colorate", glow: "rgba(77,141,255,.55)", tint: "rgba(20,16,70,.96)",
+      short: "Mergi în vizită și nu știi ce să duci? Fructe care se împart ușor și stârnesc conversația.",
+      desc: "În loc de încă o sticlă de vin sau o cutie de bomboane: fructe care se desfac la masă, se împart din mână în mână și dau tuturor ceva de povestit. Am ales doar soiuri gata de mâncat, fără cuțite speciale și fără așteptat să se coacă.",
+      claim: "Fructe gata de mâncat în ziua în care le primești. Poți ridica cutia direct din magazin, în drum spre gazde.",
+      fruits: ["litchi", "physalis", "rambutan", "kumquat", "mangustan", "pasiune", "carambola", "granadilla", "longan", "kaki", "rodie", "mango"] },
     { id: "scut-de-iarna", name: "Scut de Iarnă", benefit: "imunitate", benefitLabel: "Imunitate", tag: "vitamina C, din belșug",
       img: "col-scut", alt: "Guava verzi, unele tăiate, cu miez roz", glow: "rgba(184,240,58,.5)", tint: "rgba(10,44,34,.96)",
       short: "Fructele cu cea mai multă vitamina C, pentru lunile în care toată lumea strănută.",
@@ -171,21 +175,33 @@ window.TD = {
   sizes: [
     { id: "golf", name: "Golf", kg: 2, count: 5, varieties: "4–5", price: 169, serves: "pentru 1–2 persoane" },
     { id: "laguna", name: "Lagună", kg: 4, count: 8, varieties: "7–8", price: 289, serves: "pentru o familie · livrare inclusă" },
-    { id: "arhipelag", name: "Arhipelag", kg: 6, count: 12, varieties: "10–12", price: 479, serves: "pentru o masă mare · lădiță inclusă", includes: ["ladita"] }
+    { id: "arhipelag", name: "Arhipelag", kg: 6, count: 12, varieties: "10–12", price: 479, serves: "pentru o masă mare" }
   ],
 
-  wraps: [
-    { id: "cutie", name: "Cutie premium", price: 0, priceLabel: "Inclusă în preț", rec: true, img: "wrap-cutie",
-      short: "Rigidă, compartimentată, cu fundă și felicitare.",
-      desc: "Cutie rigidă cu compartimente din fibră naturală: fiecare fruct stă în locul lui, protejat de lovituri și de frig. Se deschide ca un cadou adevărat, cu fișa fructelor deasupra.",
-      best: "Cea mai sigură la transport prin curier, iarna. Ideală pentru Crăciun și pentru cadouri corporate cu banderolă personalizată." },
-    { id: "ladita", name: "Lădiță de lemn", price: 49, priceLabel: "+49 lei · inclusă la mărimea Arhipelag", img: "wrap-ladita",
-      short: "Lemn natural, paie de hârtie, refolosibilă.",
-      desc: "Lădiță din lemn natural, căptușită cu paie de hârtie. Rămâne în casă mult după ce fructele s-au terminat. Pleacă la drum într-un carton exterior de protecție.",
-      best: "Pentru cadourile care trebuie să impresioneze: parteneri, șefi, socri." },
-    { id: "cos", name: "Coș împletit", price: 39, priceLabel: "+39 lei · doar București și Ilfov", img: "wrap-cos",
-      short: "Clasic, cu fundă. Predare personală, în aceeași zi.",
-      desc: "Coșul clasic de răchită, aranjat manual. Pentru că nu protejează fructele la transportul lung, îl predăm doar personal, cu livrator propriu.",
-      best: "Disponibil doar cu livrare în aceeași zi în București și Ilfov." }
+  /* Cămara (pantry): produse cu termen lung, care pot intra în cutia compusă de client */
+  pantry: [
+    { id: "p-mango-uscat", name: "Mango deshidratat", pack: "pungă 100 g", desc: "Felii moi, fără zahăr adăugat." },
+    { id: "p-ananas-uscat", name: "Ananas deshidratat", pack: "pungă 100 g", desc: "Rondele dulci-acrișoare." },
+    { id: "p-chips-cocos", name: "Chips de cocos", pack: "pungă 100 g", desc: "Crocant, ușor prăjit." },
+    { id: "p-caju", name: "Caju prăjit", pack: "pungă 150 g", desc: "Prăjit uscat, cu un praf de sare." },
+    { id: "p-macadamia", name: "Nuci macadamia", pack: "pungă 100 g", desc: "Untoase, crude." },
+    { id: "p-ciocolata", name: "Ciocolată neagră 70%", pack: "tabletă 100 g", desc: "Perechea perfectă pentru physalis și mango." },
+    { id: "p-miere", name: "Miere de salcâm", pack: "borcan 250 g", desc: "De pus peste tamarillo sau kaki." },
+    { id: "p-ceai", name: "Ceai de hibiscus", pack: "cutie 50 g", desc: "Roșu, acrișor, bun și rece." }
+  ],
+
+  /* Date inițiale de gestiune (demonstrative): [produs, unitate, kg/unitate, cost achiziție fără TVA, preț raft, preț online, valabilitate zile, stoc inițial, zile de la recepție]
+     Prețurile de vânzare includ TVA. Se editează din panoul de gestiune. */
+  seed: [
+    ["mango", "buc", 0.45, 9, 16, 18, 7, 60, 1], ["pitaya", "buc", 0.4, 14, 24, 27, 8, 40, 2], ["pasiune", "buc", 0.06, 2.2, 4, 4.5, 14, 300, 3],
+    ["granadilla", "buc", 0.1, 3, 5.5, 6, 14, 120, 2], ["mangustan", "buc", 0.09, 5, 9, 10, 7, 200, 1], ["litchi", "kg", 1, 38, 62, 69, 6, 30, 1],
+    ["longan", "kg", 1, 34, 56, 62, 7, 18, 2], ["rambutan", "kg", 1, 42, 68, 75, 5, 25, 3], ["papaya", "buc", 0.9, 16, 28, 31, 6, 24, 1],
+    ["guava", "buc", 0.2, 5, 9, 10, 5, 50, 2], ["cherimoya", "buc", 0.35, 9, 16, 18, 5, 0, 0], ["tamarillo", "buc", 0.08, 3.2, 6, 6.5, 10, 80, 2],
+    ["kumquat", "kg", 1, 26, 44, 49, 14, 20, 3], ["ananas", "buc", 0.5, 9, 16, 18, 7, 45, 2], ["kaki", "buc", 0.25, 3, 6, 6.5, 12, 90, 2],
+    ["rodie", "buc", 0.35, 5, 9, 10, 30, 70, 5], ["physalis", "buc", 0.1, 6, 11, 12, 10, 100, 2], ["carambola", "buc", 0.12, 5, 9, 10, 6, 60, 4],
+    ["cocos", "buc", 1, 9, 16, 18, 10, 0, 0],
+    ["p-mango-uscat", "buc", 0.1, 9, 16, 18, 180, 60, 20], ["p-ananas-uscat", "buc", 0.1, 8, 15, 17, 180, 50, 20], ["p-chips-cocos", "buc", 0.1, 6, 11, 12, 150, 40, 20],
+    ["p-caju", "buc", 0.15, 14, 24, 26, 180, 40, 20], ["p-macadamia", "buc", 0.1, 18, 30, 33, 180, 30, 20], ["p-ciocolata", "buc", 0.1, 9, 16, 18, 240, 80, 20],
+    ["p-miere", "buc", 0.25, 14, 24, 26, 365, 36, 20], ["p-ceai", "buc", 0.05, 7, 13, 14, 365, 40, 20]
   ]
 };
