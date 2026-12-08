@@ -179,6 +179,8 @@ window.TD = {
   ],
 
   /* Cămara (pantry): produse cu termen lung, care pot intra în cutia compusă de client */
+  /* greutatea medie a unei bucăți (kg), pentru estimarea „câte intră” la fructele vândute la kilogram */
+  pieceKg: { pasiune: 0.06, granadilla: 0.1, mangustan: 0.09, guava: 0.15, tamarillo: 0.08, physalis: 0.007, carambola: 0.12, litchi: 0.02, longan: 0.012, rambutan: 0.035, kumquat: 0.012 },
   pantryGroups: [["uscate", "Fructe uscate"], ["nuci", "Nuci"], ["dulci", "Ciocolată și dulci"], ["masline", "Măsline și ulei"]],
   pantry: [
     { id: "p-smochine", name: "Smochine deshidratate", pack: "pungă 500 g", desc: "Moi și dulci, întregi.", group: "uscate", img: "pantry-smochine.jpg" },
@@ -212,12 +214,12 @@ window.TD = {
   /* Date inițiale de gestiune (demonstrative): [produs, unitate, kg/unitate, cost achiziție fără TVA, preț raft, preț online, valabilitate zile, stoc inițial, zile de la recepție]
      Prețurile de vânzare includ TVA. Se editează din panoul de gestiune. */
   seed: [
-    ["mango", "buc", 0.45, 8.62, 16, 17.4, 7, 60, 1], ["pitaya", "buc", 0.4, 11.4, 21.15, 23, 8, 40, 2], ["pasiune", "buc", 0.06, 3.25, 6.05, 6.55, 14, 300, 3],
-    ["granadilla", "buc", 0.1, 3.91, 7.25, 7.9, 14, 120, 2], ["mangustan", "buc", 0.09, 5.18, 9.6, 10.45, 7, 200, 1], ["litchi", "kg", 1, 45.76, 84.95, 92.35, 6, 30, 1],
+    ["mango", "buc", 0.45, 8.62, 16, 17.4, 7, 60, 1], ["pitaya", "buc", 0.4, 11.4, 21.15, 23, 8, 40, 2], ["pasiune", "kg", 1, 54.17, 100.85, 109.15, 14, 18, 3],
+    ["granadilla", "kg", 1, 39.1, 72.5, 79, 14, 12, 2], ["mangustan", "kg", 1, 57.56, 106.65, 116.1, 7, 18, 1], ["litchi", "kg", 1, 45.76, 84.95, 92.35, 6, 30, 1],
     ["longan", "kg", 1, 62.7, 116.45, 126.55, 7, 18, 2], ["rambutan", "kg", 1, 52.75, 97.95, 106.45, 5, 25, 3], ["papaya", "buc", 0.9, 13.9, 25.8, 28.05, 6, 24, 1],
-    ["guava", "buc", 0.2, 2.48, 4.6, 5, 5, 50, 2], ["cherimoya", "buc", 0.35, 2.95, 5.45, 5.95, 5, 0, 0], ["tamarillo", "buc", 0.08, 3.07, 5.7, 6.2, 10, 80, 2],
+    ["guava", "kg", 1, 12.4, 23, 25, 5, 10, 2], ["cherimoya", "buc", 0.35, 2.95, 5.45, 5.95, 5, 0, 0], ["tamarillo", "kg", 1, 38.38, 71.25, 77.5, 10, 6, 2],
     ["kumquat", "kg", 1, 20.66, 38.35, 41.7, 14, 20, 3], ["ananas", "buc", 0.5, 19.52, 36.25, 39.4, 7, 45, 5], ["kaki", "buc", 0.25, 2.53, 4.7, 5.1, 12, 90, 2],
-    ["rodie", "buc", 0.35, 3.07, 5.7, 6.2, 30, 70, 5], ["physalis", "buc", 0.1, 6, 11, 12, 10, 100, 2], ["carambola", "buc", 0.12, 2.11, 3.9, 4.25, 6, 60, 5],
+    ["rodie", "buc", 0.35, 3.07, 5.7, 6.2, 30, 70, 5], ["physalis", "kg", 1, 60, 110, 120, 10, 10, 2], ["carambola", "kg", 1, 17.58, 32.5, 35.4, 6, 7, 5],
     ["cocos", "buc", 1, 8, 14.85, 16.15, 10, 0, 0],
     ["p-mango-uscat", "buc", 0.1, 10.28, 19.1, 20.75, 180, 60, 20], ["p-ananas-uscat", "buc", 0.1, 10.58, 19.65, 21.35, 180, 50, 20], ["p-chips-cocos", "buc", 0.1, 6, 11, 12, 150, 40, 20],
     ["p-caju", "buc", 0.15, 19.03, 35.35, 38.4, 180, 40, 20], ["p-macadamia", "buc", 0.1, 17.47, 32.45, 35.25, 180, 30, 20], ["p-ciocolata", "buc", 0.1, 9, 16, 18, 240, 80, 20],

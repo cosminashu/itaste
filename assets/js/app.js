@@ -8,6 +8,13 @@
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
   var lei = function (n) { n = Math.round(n * 100) / 100; return n.toLocaleString("ro-RO", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }) + " lei"; };
   var qf = function (q, unit) { return String(q).replace(".", ",") + " " + unit; };
+  /* câte bucăți intră, aproximativ, într-o cantitate la kilogram */
+  var est = function (pid, kg) {
+    var pk = (TD.pieceKg || {})[pid]; if (!pk || !kg) return "";
+    var n = kg / pk, lo = Math.max(1, Math.floor(n * 0.9)), hi = Math.max(lo, Math.ceil(n * 1.1));
+    return "≈ " + (lo === hi ? lo : lo + "–" + hi) + " buc";
+  };
+  var grams = function (kg) { return kg < 1 ? Math.round(kg * 1000) + " g" : String(kg).replace(".", ",") + " kg"; };
   var byId = function (list, id) { return list.filter(function (x) { return x.id === id; })[0]; };
   var img = function (key) { return "assets/img/" + (TD.img[key] || key); };
   var page = document.body.dataset.page || "";
@@ -182,7 +189,7 @@
       }).join("");
       $("#c-inside").innerHTML = comp.ok
         ? "<b>Ce pleacă azi în " + esc(c.name) + " · " + esc(s.name) + "</b>" +
-          '<div class="chips">' + comp.lines.map(function (l) { var f = byId(TD.fruits, l.pid); return '<a class="chip" href="fructe.html#' + l.pid + '" title="' + esc(f ? f.nick : "") + '">' + esc(l.name) + " · " + qf(l.qty, l.unit) + "</a>"; }).join("") + "</div>" +
+          '<div class="chips">' + comp.lines.map(function (l) { var f = byId(TD.fruits, l.pid); return '<a class="chip" href="fructe.html#' + l.pid + '" title="' + esc(f ? f.nick : "") + '">' + esc(l.name) + " · " + (l.unit === "kg" && est(l.pid, l.qty) ? grams(l.qty) + " (" + est(l.pid, l.qty) + ")" : "") + (l.unit === "kg" && est(l.pid, l.qty) ? "" : qf(l.qty, l.unit)) + "" + "</a>"; }).join("") + "</div>" +
           "<span>" + esc(c.claim) + "</span>" +
           '<span class="small">Compoziția se face automat din fructele aflate acum în stoc, în jur de ' + String(comp.kg).replace(".", ",") + " kg. Țara de origine a fiecărui fruct este trecută pe fișa din cutie.</span>"
         : "<b>Această colecție nu este disponibilă azi.</b><span>Fructele ei nu sunt în stoc. Alege altă colecție sau <a href='cutia-mea.html' style='text-decoration:underline'>compune-ți singur cutia</a>.</span>";
@@ -254,13 +261,14 @@
     var groups = [["fructe", "Fructe proaspete"]].concat(TD.pantryGroups).concat([["altele", "Altele"]]);
     function groupOf(p) { return p.cat === "fructe" ? "fructe" : (byId(TD.pantry, p.id) || {}).group || "altele"; }
     var prods = S.db.products.filter(function (p) { return p.active && S.stock(p.id, "online") > 0; });
-    function step(p) { return p.unit === "kg" ? 0.5 : 1; }
+    function step(p) { return p.unit === "kg" ? 0.25 : 1; }
     function lines() { return Object.keys(sel).filter(function (k) { return sel[k] > 0; }).map(function (k) { return { pid: k, qty: sel[k] }; }); }
     function card(p) {
       var f = byId(TD.fruits, p.id), pa = byId(TD.pantry, p.id) || { pack: "", desc: "" }, q = sel[p.id] || 0, st = S.stock(p.id, "online");
       return '<article class="bitem' + (q ? " on" : "") + '">' +
         '<div class="bitem-img">' + "<span>" + esc(p.name.charAt(0)) + "</span>" + (f || pa.img ? '<img src="' + img(f ? f.img : pa.img) + '" alt="" loading="lazy" onerror="this.remove()">' : "") + (st <= step(p) * 5 ? "<em>ultimele " + qf(st, p.unit) + "</em>" : "") + (S.promoOf(p.id) ? '<em class="promo">−' + Math.round((1 - S.priceOf(p, "online") / p.priceOnline) * 100) + "%</em>" : "") + "</div>" +
         '<div class="bitem-body"><h3>' + esc(p.name) + "</h3><p>" + esc(f ? "„" + f.nick + "”" : [pa.pack, pa.desc].filter(Boolean).join(" · ")) + "</p>" +
+        (p.cat !== "fructe" ? "" : '<small class="est">' + (p.unit === "kg" ? (est(p.id, q || 0.25) ? grams(q || 0.25) + " " + est(p.id, q || 0.25) : "se adaugă câte 250 g") : "≈ " + grams(p.unitKg) + " · " + lei(S.priceOf(p, "online") / p.unitKg) + "/kg") + "</small>") +
         '<div class="bitem-foot"><div class="price">' + (S.promoOf(p.id) ? '<s class="was">' + lei(p.priceOnline) + "</s> " : "") + lei(S.priceOf(p, "online")) + "<small>/ " + (p.unit === "kg" ? "kg" : "bucată") + "</small></div>" +
         (q ? '<span class="qty"><button data-b="-1" data-p="' + p.id + '" aria-label="Scade">−</button><span>' + String(q).replace(".", ",") + '</span><button data-b="1" data-p="' + p.id + '" aria-label="Adaugă">+</button></span>'
            : '<button class="btn btn-ghost btn-sm" data-b="1" data-p="' + p.id + '">Adaugă</button>') + "</div></div></article>";

@@ -4,7 +4,7 @@
    (tabele: products, lots, movements, orders, settings). Toată logica de preț și stoc trece prin acest fișier. */
 (function () {
   "use strict";
-  var TD = window.TD, KEY = "itaste_db", VER = 4, DAY = 86400000, db;
+  var TD = window.TD, KEY = "itaste_db", VER = 5, DAY = 86400000, db;
 
   function today() { var d = new Date(); d.setHours(0, 0, 0, 0); return d; }
   function iso(d) { return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
@@ -195,7 +195,7 @@
     c.fruits.forEach(function (fid) {
       if (lines.length >= s.count) return;
       var p = product(fid); if (!p || !p.active) return;
-      var q = p.unit === "kg" ? Math.max(0.25, Math.round(each / 0.25) * 0.25) : Math.max(1, Math.round(each / p.unitKg));
+      var q = p.unit === "kg" ? Math.max(0.25, Math.floor(each / 0.25) * 0.25) : Math.max(1, Math.round(each / p.unitKg));
       if (stock(fid, "online", due) < q * n) return;
       lines.push({ pid: fid, qty: q, name: p.name, unit: p.unit, step: p.unit === "kg" ? 0.25 : 1, w: p.unitKg });
     });
