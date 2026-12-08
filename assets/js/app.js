@@ -36,6 +36,7 @@
   var NAV = [
     ["pachete.html", "Pachete", "pachete"],
     ["cutia-mea.html", "Compune cutia ta", "cutia"],
+    ["camara.html", "Cămară", "camara"],
     ["craciun.html", "Crăciun", "craciun"],
     ["fructe.html", "Ghidul fructelor", "fructe"],
     ["corporate.html", "Pentru companii", "corporate"]
@@ -148,10 +149,11 @@
     }
   }
 
-  function deliveryDays() {
+  function isoOf(d) { return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
+  function deliveryDays(asIso) {
     var days = [], d = new Date(); d.setDate(d.getDate() + 1);
     while (days.length < 8) { d.setDate(d.getDate() + 1); var wd = d.getDay(); if (wd >= 2 && wd <= 5 && !(d.getMonth() === 11 && d.getDate() >= 25 && d.getDate() <= 27)) days.push(new Date(d)); }
-    return days.map(function (x) { return x.toLocaleDateString("ro-RO", { weekday: "long", day: "numeric", month: "long" }); });
+    return days.map(function (x) { return asIso ? isoOf(x) : x.toLocaleDateString("ro-RO", { weekday: "long", day: "numeric", month: "long" }); });
   }
 
   /* ---------- Configurator: colecție → mărime → mesaj și zi ---------- */
@@ -161,7 +163,7 @@
     var st = { cid: byId(TD.collections, q.get("colectie")) ? q.get("colectie") : TD.collections[0].id, sid: byId(TD.sizes, q.get("marime")) ? q.get("marime") : TD.sizes[1].id, msg: "", date: "", ex: {} };
     var pantry = TD.pantry.filter(function (x) { var p = S.product(x.id); return p && p.active && S.stock(x.id, "online") > 0; });
     function extras() { return Object.keys(st.ex).filter(function (k) { return st.ex[k] > 0; }).map(function (k) { return { pid: k, qty: st.ex[k] }; }); }
-    var days = deliveryDays(); st.date = days[0];
+    var days = deliveryDays(), isos = deliveryDays(true); st.date = days[0]; st.dateIso = isos[0];
     $("#c-date").innerHTML = days.map(function (x) { return "<option>" + x + "</option>"; }).join("");
     var radio = function (name, val, cur, inner, cls, dis) {
       return '<div class="opt ' + (cls || "") + '"><input type="radio" name="' + name + '" id="' + name + "-" + val + '" value="' + val + '"' + (val === cur ? " checked" : "") + (dis ? " disabled" : "") + '><label class="lbl" for="' + name + "-" + val + '">' + inner + "</label></div>";
@@ -169,7 +171,7 @@
     function draw() {
       var c = byId(TD.collections, st.cid);
       if (!S.compose(st.cid, st.sid).ok) { var alt = TD.sizes.filter(function (s) { return S.compose(st.cid, s.id).ok; })[0]; if (alt) st.sid = alt.id; }
-      var s = byId(TD.sizes, st.sid), comp = S.compose(st.cid, st.sid);
+      var s = byId(TD.sizes, st.sid), comp = S.compose(st.cid, st.sid, 1, st.dateIso);
       $("#c-collections").innerHTML = TD.collections.map(function (x) {
         var ok = S.available(x.id);
         return radio("cid", x.id, st.cid, "<b>" + esc(x.name) + "</b><span>" + esc(x.benefitLabel) + " · " + esc(ok ? x.tag : "revine curând") + "</span>" + (x.extra ? "<em>+" + lei(x.extra) + "</em>" : ""), "opt-row", !ok);
@@ -203,7 +205,7 @@
     root.addEventListener("change", function (e) {
       var t = e.target;
       if (t.name === "cid" || t.name === "sid") { st[t.name] = t.value; draw(); }
-      if (t.id === "c-date") st.date = t.value;
+      if (t.id === "c-date") { st.date = t.value; st.dateIso = isos[t.selectedIndex]; draw(); }
     });
     root.addEventListener("click", function (e) {
       var b = e.target.closest("[data-x]"); if (!b) return;
@@ -213,7 +215,7 @@
     });
     $("#c-msg").addEventListener("input", function (e) { st.msg = e.target.value; $("#c-msg-n").textContent = e.target.value.length; });
     $("#c-add").addEventListener("click", function () {
-      cart.add({ type: "pack", cid: st.cid, sid: st.sid, msg: st.msg.trim(), date: st.date, extras: extras() }); st.ex = {}; draw();
+      cart.add({ type: "pack", cid: st.cid, sid: st.sid, msg: st.msg.trim(), date: st.date, dateIso: st.dateIso, extras: extras() }); st.ex = {}; draw();
       toast('Adăugat în coș ✓ <a href="cos.html">Vezi coșul →</a>');
     });
     draw();
@@ -260,9 +262,44 @@
       var f = e.target.closest("[data-bc]");
       if (f) { cat = f.dataset.bc; $$("[data-bc]", root).forEach(function (x) { x.setAttribute("aria-pressed", x === f); }); draw(); return; }
       if (e.target.closest("#b-add") && lines().length) {
-        cart.add({ type: "custom", lines: lines(), msg: "", date: deliveryDays()[0] }); sel = {}; draw();
+        cart.add({ type: "custom", lines: lines(), msg: "", date: deliveryDays()[0], dateIso: deliveryDays(true)[0] }); sel = {}; draw();
         toast('Cutia ta e în coș ✓ <a href="cos.html">Vezi coșul →</a>');
       }
+    });
+    draw();
+  }
+
+  /* ---------- Cămară: produse care se pun direct în coș, lângă cutie ---------- */
+  function addSide(pid, n) {
+    var items = cart.get(), side = items.filter(function (x) { return x.side; })[0];
+    if (!side) { side = { type: "custom", side: true, lines: [], msg: "", date: "", qty: 1 }; items.push(side); }
+    var l = side.lines.filter(function (x) { return x.pid === pid; })[0];
+    if (!l) { l = { pid: pid, qty: 0 }; side.lines.push(l); }
+    if (l.qty + n > S.stock(pid, "online")) { toast("Atât avem în stoc azi."); return false; }
+    l.qty = Math.max(0, l.qty + n); side.lines = side.lines.filter(function (x) { return x.qty > 0; });
+    if (!side.lines.length) items.splice(items.indexOf(side), 1);
+    cart.set(items); return true;
+  }
+  function pantryPage() {
+    var root = $("#pantry"); if (!root) return;
+    var grp = "toate";
+    function inCart(pid) { var side = cart.get().filter(function (x) { return x.side; })[0], l = side && side.lines.filter(function (x) { return x.pid === pid; })[0]; return l ? l.qty : 0; }
+    function draw() {
+      var list = TD.pantry.filter(function (x) { var p = S.product(x.id); return p && p.active && (grp === "toate" || x.group === grp); });
+      $("#p-filters").innerHTML = [["toate", "Toate"]].concat(TD.pantryGroups).map(function (g) { return '<button class="filter" data-pg="' + g[0] + '" aria-pressed="' + (grp === g[0]) + '">' + esc(g[1]) + "</button>"; }).join("");
+      $("#p-grid").innerHTML = list.map(function (x) {
+        var p = S.product(x.id), st = S.stock(x.id, "online"), q = inCart(x.id);
+        return '<article class="bitem' + (q ? " on" : "") + '"><div class="bitem-img"><span>' + esc(x.name.charAt(0)) + '</span><img src="' + img(x.img) + '" alt="' + esc(x.name) + '" loading="lazy" onerror="this.remove()">' + (S.promoOf(p.id) ? '<em class="promo">−' + Math.round((1 - S.priceOf(p, "online") / p.priceOnline) * 100) + "%</em>" : "") + "</div>" +
+          '<div class="bitem-body"><h3>' + esc(x.name) + "</h3><p>" + esc(x.pack + " · " + x.desc) + "</p>" +
+          '<div class="bitem-foot"><div class="price">' + (S.promoOf(p.id) ? '<s class="was">' + lei(p.priceOnline) + "</s> " : "") + lei(S.priceOf(p, "online")) + "</div>" +
+          (st <= 0 ? '<span class="stockchip">Revine curând</span>' : q ? '<span class="qty"><button data-pa="-1" data-p="' + x.id + '" aria-label="Scade">−</button><span>' + q + '</span><button data-pa="1" data-p="' + x.id + '" aria-label="Adaugă">+</button></span>' : '<button class="btn btn-ghost btn-sm" data-pa="1" data-p="' + x.id + '">Adaugă în coș</button>') + "</div></div></article>";
+      }).join("");
+    }
+    root.addEventListener("click", function (e) {
+      var f = e.target.closest("[data-pg]"); if (f) { grp = f.dataset.pg; draw(); return; }
+      var b = e.target.closest("[data-pa]"); if (!b) return;
+      if (addSide(b.dataset.p, +b.dataset.pa) && +b.dataset.pa > 0 && inCart(b.dataset.p) === 1) toast('Adăugat în coș ✓ <a href="cos.html">Vezi coșul →</a>');
+      draw();
     });
     draw();
   }
@@ -289,7 +326,7 @@
       var sug = TD.pantry.filter(function (x) { var p = S.product(x.id); return p && p.active && !have[x.id] && S.stock(x.id, "online") > 0; }).slice(0, 8);
       var upsell = sug.length ? '<div class="card upsell"><h2 class="h3">Pune ceva și din cămară</h2><p class="small muted">Pleacă în același colet, fără cost de livrare în plus.</p><div class="xrow">' + sug.map(function (x) {
         return '<div class="xitem"><div class="xitem-img"><span>' + esc(x.name.charAt(0)) + '</span><img src="' + img(x.img) + '" alt="" loading="lazy" onerror="this.remove()"></div><b>' + esc(x.name) + "</b><small>" + esc(x.pack) + " · " + lei(S.priceOf(S.product(x.id), "online")) + '</small><button class="btn btn-ghost btn-sm" data-side="' + x.id + '">Adaugă</button></div>';
-      }).join("") + '</div><a class="link" href="cutia-mea.html">Vezi toată cămara <span class="arr">→</span></a></div>' : "";
+      }).join("") + '</div><a class="link" href="camara.html">Vezi toată cămara <span class="arr">→</span></a></div>' : "";
       root.innerHTML = '<div class="cart-layout"><div class="stack">' + items.map(function (x, i) {
         var v = itemView(x);
         return '<div class="cart-item"><img src="' + v.im + '" alt=""><div><h3>' + esc(v.title) + '</h3><div class="meta">' + v.meta + "</div>" +
@@ -310,9 +347,7 @@
       if (t.dataset.q) { var it = items[+t.dataset.i]; it.qty = Math.max(1, it.qty + +t.dataset.q); cart.set(items); draw(); }
       if (t.dataset.rm) { items.splice(+t.dataset.rm, 1); cart.set(items); draw(); }
       if (t.dataset.side) {
-        var side = items.filter(function (x) { return x.side; })[0];
-        if (!side) { side = { type: "custom", side: true, lines: [], msg: "", date: "", qty: 1 }; items.push(side); }
-        side.lines.push({ pid: t.dataset.side, qty: 1 }); cart.set(items); draw();
+        addSide(t.dataset.side, 1); draw();
       }
     });
     draw();
@@ -373,5 +408,5 @@
   }
 
   document.addEventListener("error", function (e) { if (e.target && e.target.tagName === "IMG") e.target.classList.add("broken"); }, true);
-  header(); mount(); configurator(); builder(); cartPage(); checkoutPage(); forms(); footer(); cart.badge(); reveal(); cookieBanner();
+  header(); mount(); configurator(); builder(); pantryPage(); cartPage(); checkoutPage(); forms(); footer(); cart.badge(); reveal(); cookieBanner();
 })();

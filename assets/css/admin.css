@@ -78,3 +78,10 @@ body.adm::after { display: none; }
 .fsearch { margin-left: auto; min-height: 38px; min-width: 220px; background: rgba(0, 0, 0, .25); border: 1px solid var(--line); border-radius: 10px; color: var(--ink); font: inherit; padding: 6px 12px; }
 .aform details { border-top: 1px solid var(--line); padding: 10px 0; } .aform details summary { cursor: pointer; font-weight: 700; margin-bottom: 10px; }
 @media (max-width: 700px) { .fsearch { margin-left: 0; width: 100%; } }
+
+.abar .abtn { margin-left: 0; } .rolebox { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--ink-2); }
+.rolebox select { background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; color: var(--ink); font: inherit; padding: 6px 8px; } .rolebox option { color: #000; }
+.adlg { border: 1px solid var(--line); border-radius: 16px; background: #1a1426; color: var(--ink); padding: 22px; width: min(480px, 92vw); }
+.adlg::backdrop { background: rgba(0, 0, 0, .6); } .adlg form { display: grid; gap: 12px; } .adlg h3 { font-size: 20px; }
+.fsearch.scan { margin: 0 0 12px; width: 100%; min-height: 46px; border-color: rgba(255, 210, 63, .5); }
+.arow small .cell { width: 78px; display: inline-block; }

@@ -35,7 +35,7 @@
   }
   function addSeed(r) {
     var t = iso(today()), f = TD.fruits.filter(function (x) { return x.id === r[0]; })[0], pa = TD.pantry.filter(function (x) { return x.id === r[0]; })[0];
-    db.products.push({ id: r[0], name: (f || pa).name, cat: f ? "fructe" : "camara", unit: r[1], unitKg: r[2], cost: r[3], priceShelf: r[4], priceOnline: r[5], shelfDays: r[6], minMargin: null, active: true, sku: "IT-" + (100 + db.products.length) });
+    db.products.push({ id: r[0], name: (f || pa).name, cat: f ? "fructe" : "camara", unit: r[1], unitKg: r[2], cost: r[3], priceShelf: r[4], priceOnline: r[5], shelfDays: r[6], minMargin: null, active: true, sku: "IT-" + (100 + db.products.length), plu: String(10001 + db.products.length) });
     if (r[7] > 0) {
       var rec = addDays(t, -r[8]);
       db.lots.push({ id: uid("L"), pid: r[0], qty: r[7], qty0: r[7], cost: r[3], received: rec, expires: addDays(rec, r[6]) });
@@ -50,6 +50,13 @@
     if (st.promoPct == null) st.promoPct = 20;              // reducerea propusă la promoție
     if (st.newMargin == null) st.newMargin = 40;            // marja folosită la prețul propus pentru un produs nou
     db.promos = db.promos || {}; db.aliases = db.aliases || {};
+    if (st.leadDays == null) st.leadDays = 3;       // zile de la comandă până ajunge marfa de la furnizor
+    if (st.coverDays == null) st.coverDays = 7;     // pentru câte zile de vânzare se comandă
+    if (st.pinAdmin == null) st.pinAdmin = ""; if (st.pinGest == null) st.pinGest = "";
+    if (!db.baseRate) {                             // ritm de vânzare demonstrativ, până se strâng vânzări reale
+      db.baseRate = {}; TD.seed.forEach(function (r) { db.baseRate[r[0]] = r2((r[7] || 20) / Math.max(4, Math.min(r[6], 30)) * 0.8); });
+    }
+    db.products.forEach(function (p, i) { if (!p.plu) p.plu = String(10001 + i); });
     // produse adăugate ulterior în catalogul de pornire: intră în gestiune fără resetarea datelor
     var added = 0; TD.seed.forEach(function (r) { if (!product(r[0])) { addSeed(r); added++; } });
     if (added) save();
@@ -58,12 +65,12 @@
 
   /* ---------- Produse și stoc ---------- */
   function product(id) { return db.products.filter(function (p) { return p.id === id; })[0]; }
-  function lotsOf(pid, channel) {
+  function lotsOf(pid, channel, minExp) {
     var min = channel === "online" ? db.settings.minDaysOnline : 0;
-    return db.lots.filter(function (l) { return l.pid === pid && l.qty > 0 && (channel === "all" || daysLeft(l) >= min); })
+    return db.lots.filter(function (l) { return l.pid === pid && l.qty > 0 && (channel === "all" || daysLeft(l) >= min) && (!minExp || l.expires >= minExp); })
       .sort(function (a, b) { return a.expires < b.expires ? -1 : a.expires > b.expires ? 1 : 0; }); // FEFO: iese întâi ce expiră întâi
   }
-  function stock(pid, channel) { return r2(lotsOf(pid, channel || "online").reduce(function (a, l) { return a + l.qty; }, 0)); }
+  function stock(pid, channel, minExp) { return r2(lotsOf(pid, channel || "online", minExp).reduce(function (a, l) { return a + l.qty; }, 0)); }
   function avgCost(pid) {
     var ls = lotsOf(pid, "magazin"), q = 0, v = 0;
     ls.forEach(function (l) { q += l.qty; v += l.qty * l.cost; });
@@ -109,15 +116,67 @@
     move(o.pid, lot.id, +o.qty, "recepție", o.doc, +o.cost); save(); return lot;
   }
   /* scade din stoc în ordinea expirării; întoarce costul mărfii ieșite */
-  function consume(pid, qty, type, ref, channel) {
+  function consume(pid, qty, type, ref, channel, minExp, picks) {
     var left = qty, cost = 0;
-    lotsOf(pid, channel).forEach(function (l) {
+    lotsOf(pid, channel, minExp).forEach(function (l) {
       if (left <= 0) return;
       var take = Math.min(l.qty, left); l.qty = r2(l.qty - take); left = r2(left - take); cost += take * l.cost;
       move(pid, l.id, -take, type, ref, l.cost);
+      if (picks) picks.push({ pid: pid, lotId: l.id, qty: take });
     });
     if (left > 0.0001) throw new Error("Stoc insuficient: " + product(pid).name);
     return r2(cost);
+  }
+  var REASONS = ["expirat", "lovit sau stricat", "uscare / scădere în greutate", "degustare", "lipsă la numărătoare", "alt motiv"];
+  /* inventar: aduce stocul din sistem la cantitatea numărată; diferența se înregistrează ca mișcare */
+  function inventory(pid, counted) {
+    var p = product(pid), have = stock(pid, "all"), diff = r2(counted - have);
+    if (Math.abs(diff) < 0.001) return 0;
+    if (diff < 0) consume(pid, -diff, "inventar", "lipsă la numărătoare", "all");
+    else {
+      var ls = lotsOf(pid, "magazin"), l = ls[ls.length - 1];
+      if (l) l.qty = r2(l.qty + diff);
+      else { var t = iso(today()); l = { id: uid("L"), pid: pid, qty: diff, qty0: diff, cost: p.cost, received: t, expires: addDays(t, p.shelfDays), doc: "inventar" }; db.lots.push(l); }
+      move(pid, l.id, diff, "inventar", "plus la numărătoare", l.cost);
+    }
+    save(); return diff;
+  }
+  /* cât se vinde pe zi: vânzările reale din ultimele 14 zile sau, până se strâng, ritmul demonstrativ */
+  function salesRate(pid) {
+    var from = new Date(Date.now() - 14 * DAY).toISOString(), sold = 0;
+    db.movements.forEach(function (m) { if (m.pid === pid && (m.type === "online" || m.type === "magazin") && m.at >= from) sold += -m.qty; });
+    return Math.max(r2(sold / 14), db.baseRate[pid] || 0);
+  }
+  /* propunere de comandă la furnizor */
+  function reorder() {
+    var s = db.settings;
+    return db.products.filter(function (p) { return p.active; }).map(function (p) {
+      var rate = salesRate(p.id), have = stock(p.id, "magazin"), cover = Math.min(s.coverDays, Math.max(1, Math.floor(p.shelfDays * 0.7)));
+      var need = rate * (s.leadDays + cover) - have, qty = need <= 0 ? 0 : p.unit === "kg" ? Math.ceil(need * 2) / 2 : Math.ceil(need);
+      return { product: p, rate: rate, stock: have, daysLeft: rate ? r2(have / rate) : null, cover: cover, qty: qty, cost: r2(qty * p.cost) };
+    });
+  }
+  /* cantitate ținută pentru comenzi online încă nepredate */
+  function reserved(pid) {
+    var q = 0; db.orders.forEach(function (o) { if (o.channel === "online" && (o.status === "nouă" || o.status === "pregătită")) (o.picks || []).forEach(function (k) { if (k.pid === pid) q += k.qty; }); });
+    return r2(q);
+  }
+  function setStatus(id, status) {
+    var o = db.orders.filter(function (x) { return x.id === id; })[0]; if (!o) return;
+    if (status === "anulată" && o.status !== "anulată") {       // marfa se întoarce în loturile din care a fost luată
+      (o.picks || []).forEach(function (k) { var l = db.lots.filter(function (x) { return x.id === k.lotId; })[0]; if (l) { l.qty = r2(l.qty + k.qty); move(k.pid, l.id, k.qty, "anulare", o.id, l.cost); } });
+      o.picks = [];
+    }
+    o.status = status; save();
+  }
+  /* cod scanat la casă: lot, cod de produs, PLU sau etichetă de cântar (2x PPPPP GGGGG C) */
+  function findByCode(code) {
+    code = String(code || "").trim().toUpperCase(); if (!code) return null;
+    var lot = db.lots.filter(function (l) { return l.id.toUpperCase() === code && l.qty > 0; })[0];
+    if (lot) return { pid: lot.pid, qty: null };
+    if (/^2\d{12}$/.test(code)) { var pw = db.products.filter(function (p) { return p.plu === code.slice(2, 7); })[0]; if (pw) return { pid: pw.id, qty: +code.slice(7, 12) / 1000 }; }
+    var p = db.products.filter(function (x) { return x.sku.toUpperCase() === code || x.plu === code; })[0];
+    return p ? { pid: p.id, qty: null } : null;
   }
   function writeOff(lotId, qty, note) {
     var l = db.lots.filter(function (x) { return x.id === lotId; })[0]; if (!l) return;
@@ -129,13 +188,13 @@
   function sizeOf(sid) { return TD.sizes.filter(function (s) { return s.id === sid; })[0]; }
   function collection(cid) { return TD.collections.filter(function (c) { return c.id === cid; })[0]; }
   function packPrice(cid, sid) { return db.settings.sizes[sid] + (collection(cid).extra || 0); }
-  function compose(cid, sid, n) {
+  function compose(cid, sid, n, due) {
     var c = collection(cid), s = sizeOf(sid), each = s.kg / s.count, lines = [], kg = 0, cost = 0; n = n || 1;
     c.fruits.forEach(function (fid) {
       if (lines.length >= s.count) return;
       var p = product(fid); if (!p || !p.active) return;
       var q = p.unit === "kg" ? Math.max(0.25, Math.round(each / 0.25) * 0.25) : Math.max(1, Math.round(each / p.unitKg));
-      if (stock(fid, "online") < q * n) return;
+      if (stock(fid, "online", due) < q * n) return;
       lines.push({ pid: fid, qty: q, name: p.name, unit: p.unit, step: p.unit === "kg" ? 0.25 : 1, w: p.unitKg });
     });
     // completează până la greutatea țintă, adăugând pe rând câte puțin din fiecare fruct aflat în stoc
@@ -144,7 +203,7 @@
       grew = false;
       lines.forEach(function (l) {
         if (sum() + l.step * l.w > s.kg * 1.04) return;
-        if (stock(l.pid, "online") >= (l.qty + l.step) * n) { l.qty = r2(l.qty + l.step); grew = true; }
+        if (stock(l.pid, "online", due) >= (l.qty + l.step) * n) { l.qty = r2(l.qty + l.step); grew = true; }
       });
     }
     kg = sum(); lines.forEach(function (l) { cost += l.qty * avgCost(l.pid); });
@@ -171,26 +230,28 @@
   function extrasOf(it) { return (it.extras || []).filter(function (e) { return product(e.pid) && e.qty > 0; }); }
   function extrasTotal(it) { return r2(extrasOf(it).reduce(function (a, e) { return a + priceOf(product(e.pid), "online") * e.qty; }, 0)); }
   function itemPrice(it) { return it.type === "custom" ? quoteCustom(it.lines).total : r2(packPrice(it.cid, it.sid) + extrasTotal(it)); }
-  function itemLines(it) { return it.type === "custom" ? it.lines : compose(it.cid, it.sid, it.qty).lines.concat(extrasOf(it).map(function (e) { return { pid: e.pid, qty: e.qty, name: product(e.pid).name }; })); }
+  function itemLines(it, due) { return it.type === "custom" ? it.lines : compose(it.cid, it.sid, it.qty, due).lines.concat(extrasOf(it).map(function (e) { return { pid: e.pid, qty: e.qty, name: product(e.pid).name }; })); }
 
   /* ---------- Comenzi ---------- */
   function placeOrder(items, customer, pay, delivery) {
     var need = {}, problem = null;
+    // marfa se ține din loturi care sunt încă bune în ziua livrării; pachetele se compun din ce va fi bun atunci
+    var due = ""; if (delivery !== "ridicare") items.forEach(function (it) { if (it.dateIso && it.dateIso > due) due = it.dateIso; });
     items.forEach(function (it) {
-      if (it.type !== "custom" && !compose(it.cid, it.sid, it.qty).ok) problem = collection(it.cid).name + " nu mai este disponibil în această mărime.";
-      itemLines(it).forEach(function (l) { need[l.pid] = (need[l.pid] || 0) + l.qty * it.qty; });
+      if (it.type !== "custom" && !compose(it.cid, it.sid, it.qty, due).ok) problem = collection(it.cid).name + " nu mai este disponibil în această mărime" + (due ? " pentru ziua aleasă." : ".");
+      itemLines(it, due).forEach(function (l) { need[l.pid] = (need[l.pid] || 0) + l.qty * it.qty; });
     });
-    Object.keys(need).forEach(function (pid) { if (stock(pid, "online") < need[pid] - 0.0001) problem = problem || "Stoc insuficient pentru " + product(pid).name + "."; });
+    Object.keys(need).forEach(function (pid) { if (stock(pid, "online", due) < need[pid] - 0.0001) problem = problem || "Stoc insuficient pentru " + product(pid).name + (due ? " la data livrării. Alege ridicarea din magazin sau scoate produsul din coș." : "."); });
     if (problem) return { error: problem };
-    var no = "IT-" + (++db.orderNo), sub = 0, cost = 0, rows = [];
+    var no = "IT-" + (++db.orderNo), sub = 0, cost = 0, rows = [], picks = [];
     items.forEach(function (it) {
-      var price = itemPrice(it), lines = itemLines(it), c = 0;
-      lines.forEach(function (l) { c += consume(l.pid, l.qty * it.qty, "online", no, "online"); });
+      var price = itemPrice(it), lines = itemLines(it, due), c = 0;
+      lines.forEach(function (l) { c += consume(l.pid, l.qty * it.qty, "online", no, "online", due, picks); });
       sub += price * it.qty; cost += c;
       rows.push({ label: it.type === "custom" ? (it.side ? "Din cămară" : "Cutia mea") : collection(it.cid).name + " · " + sizeOf(it.sid).name, qty: it.qty, price: price, lines: lines, msg: it.msg || "", date: it.date || "" });
     });
     var ship = delivery === "ridicare" || sub >= db.settings.freeShipping ? 0 : db.settings.shipping;
-    var o = { id: no, at: new Date().toISOString(), channel: "online", customer: customer, pay: pay, delivery: delivery, rows: rows, subtotal: r2(sub), ship: ship, total: r2(sub + ship), cost: r2(cost), status: "nouă" };
+    var o = { id: no, at: new Date().toISOString(), channel: "online", customer: customer, pay: pay, delivery: delivery, rows: rows, picks: picks, due: due, subtotal: r2(sub), ship: ship, total: r2(sub + ship), cost: r2(cost), status: "nouă" };
     db.orders.unshift(o); save(); return { order: o };
   }
   /* vânzare la raft (casa din magazin) */
@@ -206,7 +267,7 @@
   window.S = {
     get db() { return db; }, save: save, reset: function () { seed(); }, today: function () { return iso(today()); }, addDays: addDays, daysLeft: daysLeft, r2: r2,
     product: product, lotsOf: lotsOf, stock: stock, avgCost: avgCost, floorPrice: floorPrice, minMargin: minMargin, margin: margin, lotState: lotState,
-    receive: receive, writeOff: writeOff, compose: compose, available: available, packPrice: packPrice, quoteCustom: quoteCustom,
+    receive: receive, writeOff: writeOff, REASONS: REASONS, inventory: inventory, salesRate: salesRate, reorder: reorder, reserved: reserved, setStatus: setStatus, findByCode: findByCode, compose: compose, available: available, packPrice: packPrice, quoteCustom: quoteCustom,
     promoOf: promoOf, maxPromoPct: maxPromoPct, priceOf: priceOf, setPromo: setPromo, clearPromo: clearPromo, alerts: alerts,
     extrasOf: extrasOf, extrasTotal: extrasTotal, itemPrice: itemPrice, placeOrder: placeOrder, sell: sell, sizeOf: sizeOf, collection: collection
   };
